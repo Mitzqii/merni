@@ -1,0 +1,152 @@
+// Tela inicial, menu principal e seleção de personagem.
+import { VIEW_W, VIEW_H, GAME_TITLE, GAME_SUBTITLE } from '../config.js';
+import { input } from '../core/input.js';
+import { scenes } from '../core/scenes.js';
+import { setTouchGameplay } from '../core/touch.js';
+import { display, setLandscapeMode, isTouchDevice } from '../core/renderer.js';
+import { drawText } from '../gfx/font.js';
+import { drawBackground } from '../gfx/tiles.js';
+import { drawSprite } from '../gfx/pixel.js';
+import { S, CAT_AX } from '../gfx/sprites.js';
+import { Menu, panel, BackButton } from '../ui/menu.js';
+import { CHARACTERS } from '../entities/characters.js';
+import { SCN } from './registry.js';
+import { save } from '../core/save.js';
+
+function ground(ctx) {
+  ctx.fillStyle = '#a8e6b0'; ctx.fillRect(0, 150, VIEW_W, 3);
+  ctx.fillStyle = '#7b6aa8'; ctx.fillRect(0, 153, VIEW_W, VIEW_H - 153);
+  ctx.fillStyle = '#6a5a96'; for (let x = 0; x < VIEW_W; x += 16) ctx.fillRect(x, 160, 1, 20);
+}
+
+// ---------------- TÍTULO ----------------
+const LAND_BTN = { x: VIEW_W - 112, y: 160, w: 106, h: 14 };
+const inBtn = (x, y, b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 6 && y <= b.y + b.h + 6;
+
+export class TitleScene {
+  constructor() { this.t = 0; this.scroll = 0; this.showLand = isTouchDevice(); }
+  enter() {
+    setTouchGameplay(false);
+    // o botão do modo deitado age no próprio toque (exigência do navegador para tela cheia)
+    input.immediateTap = (x, y) => {
+      if (!this.showLand || !inBtn(x, y, LAND_BTN)) return false;
+      setLandscapeMode(!display.landscape);
+      return true;
+    };
+  }
+  exit() { input.immediateTap = null; }
+  update() {
+    this.t++; this.scroll += 0.4;
+    const tap = input.consumeTap();
+    if (input.pressed.confirm || input.pressed.pause || input.pressed.jump || tap) scenes.go(SCN.mainMenu);
+  }
+  draw(ctx) {
+    drawBackground(ctx, this.scroll);
+    ground(ctx);
+    const bob = Math.sin(this.t * 0.05) * 2;
+    drawText(ctx, GAME_TITLE, VIEW_W / 2 + 2, 26 + bob, { scale: 4, align: 'center', color: '#6a5a96', shadow: null });
+    drawText(ctx, GAME_TITLE, VIEW_W / 2, 24 + bob, { scale: 4, align: 'center', color: '#fff6d6', shadow: null });
+    drawText(ctx, GAME_SUBTITLE, VIEW_W / 2, 50 + bob, { align: 'center', color: '#ffb3c7', shadow: '#6a5a96' });
+    drawText(ctx, 'UMA AVENTURA FOFINHA E AMALDIÇOADA', VIEW_W / 2, 66, { align: 'center', color: '#4a3f6b', shadow: null });
+    const walk = 'walk' + ((this.t >> 3) & 3);
+    drawSprite(ctx, S.mage[walk], 140, 151, 1, false, CAT_AX);
+    drawSprite(ctx, S.brawler[walk], 170, 151, -1, false, CAT_AX);
+    if ((this.t >> 5) & 1) {
+      const lbl = input.device === 'touch' ? 'TOQUE PARA COMEÇAR' : `PRESSIONE ${input.label('confirm')}`;
+      drawText(ctx, lbl, VIEW_W / 2, 104, { align: 'center', color: '#ffffff' });
+    }
+    drawText(ctx, 'START', VIEW_W / 2, 90, { align: 'center', scale: 1, color: '#ffb3c7' });
+    if (this.showLand) {
+      const b = LAND_BTN, on = display.landscape;
+      ctx.fillStyle = '#2a2140'; ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = on ? '#ffb3c7' : '#6a5a96'; ctx.fillRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+      // celularzinho deitado
+      ctx.fillStyle = on ? '#2a2140' : '#fff6d6'; ctx.fillRect(b.x + 4, b.y + 4, 11, 7);
+      ctx.fillStyle = on ? '#ffb3c7' : '#6a5a96'; ctx.fillRect(b.x + 5, b.y + 5, 9, 5);
+      drawText(ctx, `TELA DEITADA: ${on ? 'SIM' : 'NÃO'}`, b.x + 19, b.y + 5, { color: on ? '#2a2140' : '#fff6d6', shadow: null });
+    }
+  }
+}
+
+// ---------------- MENU PRINCIPAL ----------------
+export class MainMenuScene {
+  constructor() {
+    this.t = 0;
+    this.menu = new Menu([
+      { label: 'RUN', big: true, go: () => SCN.select() },
+      { label: 'FEITIÇOS', go: () => SCN.spells() },
+      { label: 'CASINHA', go: () => SCN.select('house') },
+      { label: 'MERCADO', go: () => SCN.market() },
+    ], { x: VIEW_W / 2, y: 54, spacing: 17, minW: 110 });
+  }
+  enter() { setTouchGameplay(false); this.back = new BackButton(); }
+  update() {
+    this.t++;
+    if (this.back.hit(input) || input.pressed.back) { scenes.go(SCN.title); return; }
+    const it = this.menu.update(input);
+    if (it?.go) scenes.go(it.go);
+  }
+  draw(ctx) {
+    drawBackground(ctx, this.t * 0.3);
+    ground(ctx);
+    this.back.draw(ctx);
+    drawText(ctx, 'MENU PRINCIPAL', VIEW_W / 2, 30, { align: 'center', scale: 2, color: '#fff6d6', shadow: '#6a5a96' });
+    this.menu.draw(ctx);
+    drawText(ctx, String(save.data.coins), VIEW_W - 8, 7, { align: 'right', color: '#ffe28a' });
+    ctx.drawImage(S.coin[0], VIEW_W - 20 - String(save.data.coins).length * 4, 5);
+    drawSprite(ctx, S.mage[(this.t >> 5) & 1 ? 'idle1' : 'idle0'], 40, 151, 1, false, CAT_AX);
+    drawSprite(ctx, S.brawler[(this.t >> 5) & 1 ? 'idle0' : 'idle1'], 280, 151, -1, false, CAT_AX);
+  }
+}
+
+// ---------------- SELEÇÃO DE PERSONAGEM ----------------
+export class SelectScene {
+  constructor(target = 'mission') {
+    this.t = 0; this.ids = ['mage', 'brawler']; this.chosen = -1; this.target = target;
+    this.sel = Math.max(0, this.ids.indexOf(save.data.lastChar));
+  }
+  enter() { setTouchGameplay(false); this.back = new BackButton(4, 162); }
+  slotX(i) { return VIEW_W / 2 + (i === 0 ? -70 : 70); }
+  update() {
+    this.t++;
+    if (this.chosen >= 0) {
+      if (++this.chosenT > 24) {
+        const id = this.ids[this.chosen];
+        save.data.lastChar = id; save.write();
+        scenes.go(() => (this.target === 'house' ? SCN.house(id) : SCN.mission(id)));
+      }
+      return;
+    }
+    if (this.back.hit(input)) { scenes.go(SCN.mainMenu); return; }
+    if (input.pressed.left || input.pressed.right) this.sel ^= 1;
+    let pick = input.pressed.confirm || input.pressed.attack;
+    const tap = input.consumeTap();
+    if (tap) {
+      const i = tap.x < VIEW_W / 2 ? 0 : 1;
+      if (i === this.sel) pick = true; else this.sel = i;
+    }
+    if (pick) { this.chosen = this.sel; this.chosenT = 0; }
+    if (input.pressed.back) scenes.go(SCN.mainMenu);
+  }
+  draw(ctx) {
+    drawBackground(ctx, this.t * 0.3);
+    drawText(ctx, this.target === 'house' ? 'QUEM VAI PASSEAR?' : 'ESCOLHA SEU GATINHO', VIEW_W / 2, 14, { align: 'center', scale: 2, color: '#fff6d6', shadow: '#6a5a96' });
+    this.ids.forEach((id, i) => {
+      const c = CHARACTERS[id], x = this.slotX(i), on = i === this.sel;
+      panel(ctx, x - 52, 36, 104, 108);
+      if (on) { ctx.fillStyle = '#ffb3c7'; ctx.fillRect(x - 52, 36, 104, 2); ctx.fillRect(x - 52, 142, 104, 2); }
+      ctx.fillStyle = '#3a3058'; ctx.fillRect(x - 30, 98, 60, 3);
+      const pose = this.chosen === i ? 'jump' : on ? 'walk' + ((this.t >> 3) & 3) : 'idle0';
+      // sprite 2x para o retrato
+      ctx.save(); ctx.translate(x, 98); ctx.scale(2, 2);
+      drawSprite(ctx, S[c.sprite][pose], 0, this.chosen === i ? -Math.abs(Math.sin(this.chosenT * 0.25)) * 6 : 0, i === 0 ? 1 : -1, false, CAT_AX);
+      ctx.restore();
+      drawText(ctx, c.name, x, 108, { align: 'center', scale: 2, color: on ? '#ffffff' : '#c9bde6' });
+      drawText(ctx, c.role, x, 124, { align: 'center', color: on ? '#ffe28a' : '#a99cc9' });
+      drawText(ctx, id === 'mage' ? 'TIRO VERMELHO' : 'COMBO DE 3 GOLPES', x, 133, { align: 'center', color: '#d6cdee', shadow: null });
+    });
+    const hint = input.device === 'touch' ? 'TOQUE 2X PARA ESCOLHER' : input.device === 'gamepad' ? '◀ ▶ ESCOLHER   A CONFIRMAR' : '◀ ▶ ESCOLHER   ENTER CONFIRMAR';
+    drawText(ctx, hint.replace(/[◀▶]/g, m => (m === '◀' ? '<' : '>')), VIEW_W / 2, 154, { align: 'center' });
+    this.back.draw(ctx);
+  }
+}

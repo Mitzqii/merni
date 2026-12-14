@@ -1,0 +1,6 @@
+{
+  "appId": "com.mitzqii.merni",
+  "appName": "MERNI",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#1d1630" }
+}

@@ -1,0 +1,41 @@
+html, body { margin: 0; height: 100%; background: #1d1630; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+#app { position: fixed; inset: 0; display: grid; place-items: center; }
+#screen { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+/* ---- controles de toque ---- */
+#touch { position: fixed; inset: 0; pointer-events: none; display: none; font-family: monospace; }
+#touch.show { display: block; }
+#touch .dpad, #touch .b { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+#touch .dpad {
+  position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: 18px;
+  width: 132px; height: 132px; border-radius: 50%;
+  background: rgba(42, 33, 64, .35); border: 3px solid rgba(247, 243, 255, .35);
+}
+#touch .arrow { position: absolute; color: rgba(247, 243, 255, .7); font-size: 20px; line-height: 1; }
+#touch .up { left: 50%; top: 10px; transform: translateX(-50%); }
+#touch .down { left: 50%; bottom: 10px; transform: translateX(-50%); }
+#touch .left { left: 12px; top: 50%; transform: translateY(-50%); }
+#touch .right { right: 12px; top: 50%; transform: translateY(-50%); }
+#touch .dpad[data-on~="left"] .left, #touch .dpad[data-on~="right"] .right,
+#touch .dpad[data-on~="up"] .up, #touch .dpad[data-on~="down"] .down { color: #ffb3c7; }
+#touch .btns { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: 18px; width: 230px; height: 160px; pointer-events: none; }
+#touch .b {
+  position: absolute; border: 3px solid rgba(247, 243, 255, .45); border-radius: 50%;
+  background: rgba(123, 106, 168, .45); color: #fff; font: bold 12px monospace; padding: 0;
+}
+#touch .b.on { background: rgba(255, 179, 199, .7); }
+#touch .big { width: 78px; height: 78px; right: 0; bottom: 0; }
+#touch .atk { width: 64px; height: 64px; right: 86px; bottom: 4px; }
+#touch .sp { width: 50px; height: 50px; right: 14px; bottom: 90px; font-size: 16px; }
+#touch .ch { width: 50px; height: 50px; right: 78px; bottom: 80px; font-size: 10px; }
+#touch .da { width: 50px; height: 50px; right: 160px; bottom: 60px; font-size: 10px; display: none; }
+#touch.has-dash .da { display: block; }
+#touch .it { width: 46px; height: 46px; right: 160px; bottom: 4px; font-size: 9px; }
+/* ---- modo deitado: controles translúcidos e um pouco menores ---- */
+body.land #touch .dpad, body.land #touch .b { opacity: .42; }
+body.land #touch .b.on { opacity: .85; }
+body.land #touch .btns { transform: scale(.88); transform-origin: right bottom; }
+body.land #touch .dpad { transform: scale(.9); transform-origin: left bottom; bottom: 12px; }
+body.land #touch .pause { opacity: .5; }
+body.land #app { background: #000; }
+#touch .pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 10px; font-size: 14px; }

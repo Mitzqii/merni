@@ -1,0 +1,65 @@
+# Compila o APK do MERNI na nuvem do GitHub a cada push (ou manualmente na aba Actions).
+# O APK sai em: Actions > execução > Artifacts, e também como Release na página do repositório.
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes do jogo
+        run: npm test
+
+      - name: Montar o jogo (dist/index.html)
+        run: npm run build
+
+      - name: Criar projeto Android
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#d8cdf2' --splashBackgroundColor '#1d1630' || echo "ícones padrão"
+          node tools/patch-android.mjs
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk MERNI.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MERNI-apk
+          path: MERNI.apk
+
+      - name: Publicar como Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: MERNI (build ${{ github.run_number }})
+          body: APK para instalar no Android. Baixe o MERNI.apk abaixo.
+          files: MERNI.apk

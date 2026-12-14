@@ -1,0 +1,45 @@
+// Ponto de entrada: monta tela, entrada, arte e cenas, e liga o loop.
+import { STEP } from './config.js';
+import { input, attachKeyboard } from './core/input.js';
+import { setupTouch } from './core/touch.js';
+import { createRenderer } from './core/renderer.js';
+import { scenes, startLoop } from './core/scenes.js';
+import { buildSprites } from './gfx/sprites.js';
+import { buildHouseSprites } from './gfx/houseSprites.js';
+import { SCN } from './scenes/registry.js';
+import { TitleScene, MainMenuScene, SelectScene } from './scenes/menus.js';
+import { MissionScene } from './scenes/mission.js';
+import { SpellsScene } from './scenes/spells.js';
+import { HouseScene } from './scenes/house.js';
+import { MarketScene } from './scenes/market.js';
+import { save } from './core/save.js';
+import { bossFrames } from './gfx/bossSprites.js';
+import { S } from './gfx/sprites.js';
+import { ALL_BOSSES } from './data/bosses.js';
+
+SCN.title = () => new TitleScene();
+SCN.mainMenu = () => new MainMenuScene();
+SCN.select = target => new SelectScene(target);
+SCN.mission = (id, seed) => new MissionScene(id, seed);
+SCN.spells = () => new SpellsScene();
+SCN.house = id => new HouseScene(id);
+SCN.market = () => new MarketScene();
+
+save.load();
+
+const app = document.getElementById('app');
+const { ctx } = createRenderer(app);
+attachKeyboard();
+setupTouch(app);
+buildSprites();
+buildHouseSprites();
+
+const blur = () => scenes.current?.onBlur?.();
+addEventListener('blur', blur);
+document.addEventListener('visibilitychange', () => { if (document.hidden) blur(); });
+
+scenes.set(SCN.title());
+startLoop(() => { input.update(); scenes.update(); }, () => scenes.draw(ctx), STEP);
+
+// gancho para testes automatizados
+window.__game = { scenes, input, SCN, save, bossFrames, ALL_BOSSES, S };

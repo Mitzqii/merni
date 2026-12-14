@@ -1,0 +1,24 @@
+{
+  "name": "merni",
+  "version": "1.0.0",
+  "description": "MERNI (the game): jogo de plataforma 2D em pixel art com dois gatinhos.",
+  "main": "index.js",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.6.11",
+    "esbuild": "^0.28.2"
+  },
+  "type": "module",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  },
+  "private": true
+}
