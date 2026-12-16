@@ -46,10 +46,7 @@ export const save = {
     const s = storage();
     try {
       const raw = s && JSON.parse(s.getItem(KEY) || 'null');
-      if (raw) {
-        const f = fresh();
-        this.data = { ...f, ...raw, stats: { ...f.stats, ...raw.stats }, house: { ...f.house, ...raw.house }, gacha: { ...f.gacha, ...raw.gacha } };
-      }
+      if (raw) this.applyRaw(raw);
     } catch { this.data = fresh(); }
     if (DEV) devSetup(this.data);
     return this;
@@ -57,6 +54,28 @@ export const save = {
   write() {
     const s = storage();
     try { s?.setItem(KEY, JSON.stringify(this.data)); } catch { /* cheio ou bloqueado: segue sem salvar */ }
+  },
+  // junta um save (de arquivo, código ou versão antiga) com os campos novos do jogo
+  applyRaw(raw) {
+    const f = fresh();
+    this.data = { ...f, ...raw, stats: { ...f.stats, ...raw.stats }, house: { ...f.house, ...raw.house }, gacha: { ...f.gacha, ...raw.gacha } };
+  },
+  // ---- exportar / importar progresso (código de texto) ----
+  exportCode() {
+    const json = JSON.stringify(this.data);
+    return 'MERNI1:' + btoa(unescape(encodeURIComponent(json)));
+  },
+  // devolve true se deu certo
+  importCode(code) {
+    try {
+      const body = String(code).trim().replace(/^MERNI1:/, '').replace(/\s+/g, '');
+      const raw = JSON.parse(decodeURIComponent(escape(atob(body))));
+      if (typeof raw !== 'object' || typeof raw.coins !== 'number' || !raw.house) return false;
+      this.applyRaw(raw);
+      if (DEV) devSetup(this.data);
+      this.write();
+      return true;
+    } catch { return false; }
   },
   reset() { this.data = fresh(); if (DEV) devSetup(this.data); this.write(); },
 

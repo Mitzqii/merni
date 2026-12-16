@@ -10,8 +10,10 @@ import { drawText } from '../gfx/font.js';
 import { drawBackground } from '../gfx/tiles.js';
 import { BackButton, panel } from '../ui/menu.js';
 import { SCN } from './registry.js';
+import { openTextBox, closeTextBox, textBoxOpen } from '../ui/textBox.js';
+import { save } from '../core/save.js';
 
-const TABS = ['ÁUDIO', 'CONTROLES', 'TELA'];
+const TABS = ['ÁUDIO', 'CONTROLES', 'TELA', 'DADOS'];
 const BIND_ACTIONS = [
   ['jump', 'PULAR'], ['attack', 'ATACAR'], ['special', 'MAGIA'], ['dash', 'DASH'], ['item', 'COMER'],
   ['charge', 'CARGA (BOTÃO)'], ['pause', 'PAUSA'], ['left', 'ESQUERDA'], ['right', 'DIREITA'], ['up', 'CIMA'], ['down', 'BAIXO'], ['confirm', 'CONFIRMAR'], ['back', 'VOLTAR'],
@@ -41,7 +43,7 @@ export class SettingsScene {
       return true;
     };
   }
-  exit() { input.immediateTap = null; input.capture = null; }
+  exit() { input.immediateTap = null; input.capture = null; closeTextBox(); }
   say(m) { this.msg = m; this.msgT = 120; }
 
   rows() {
@@ -51,6 +53,10 @@ export class SettingsScene {
       ...BIND_ACTIONS.map(([a, n]) => ({ id: a, type: 'bind', name: n, value: () => (input.bindings[this.device][a] || []).map(v => (this.device === 'keys' ? keyName(v) : padName(v))).join(' / ') || '-', act: () => this.startCapture(a, n) })),
       ...[0, 1, 2].map(i => ({ id: 'preset' + i, type: 'action', name: `PRESET ${i + 1}`, value: () => (settings.data.presets[i] ? 'SALVO' : 'VAZIO'), act: () => this.openPreset(i) })),
       { id: 'reset', type: 'action', name: 'RESTAURAR PADRÃO', value: () => '', act: () => { input.resetBindings(); this.say('CONTROLES PADRÃO RESTAURADOS'); } },
+    ];
+    if (this.tab === 3) return [
+      { id: 'export', type: 'action', name: 'EXPORTAR PROGRESSO', value: () => 'GERAR CÓDIGO', act: () => this.exportSave() },
+      { id: 'import', type: 'action', name: 'IMPORTAR PROGRESSO', value: () => 'COLAR CÓDIGO', act: () => this.importSave() },
     ];
     return [
       { id: 'land', type: 'choice', name: 'TELA DEITADA', value: () => (display.landscape ? 'SIM' : 'NÃO'), act: () => setLandscapeMode(!display.landscape) },
@@ -83,7 +89,7 @@ export class SettingsScene {
     // toques: abas, linhas, - e +
     const tap = input.consumeTap();
     if (tap) {
-      if (tap.y >= 22 && tap.y < 36) { const k = Math.floor((tap.x - 40) / 82); if (k >= 0 && k < 3) { this.setTab(k); return; } }
+      if (tap.y >= 22 && tap.y < 36) { const k = Math.floor((tap.x - 34) / 64); if (k >= 0 && k < TABS.length) { this.setTab(k); return; } }
       const i = this.rowAt(tap.y);
       if (i >= 0 && i < rows.length) {
         this.row = i;
@@ -93,10 +99,11 @@ export class SettingsScene {
       }
       return;
     }
-    if (input.pressed.special) { this.setTab((this.tab + 1) % 3); return; }
+    if (textBoxOpen()) return;
+    if (input.pressed.special) { this.setTab((this.tab + 1) % TABS.length); return; }
     if (this.row < 0) {                         // foco nas abas
-      if (input.pressed.left) this.setTab((this.tab + 2) % 3);
-      if (input.pressed.right) this.setTab((this.tab + 1) % 3);
+      if (input.pressed.left) this.setTab((this.tab + TABS.length - 1) % TABS.length);
+      if (input.pressed.right) this.setTab((this.tab + 1) % TABS.length);
       if (input.pressed.down) { this.row = 0; sfx('move'); }
       return;
     }
@@ -111,6 +118,30 @@ export class SettingsScene {
       if (input.pressed.right) r.set(Math.min(r.max, r.get() + 1));
     } else if (input.pressed.confirm || input.pressed.attack) { sfx('confirm'); r.act(); }
     else if (r.type === 'choice' && (input.pressed.left || input.pressed.right)) r.act();
+  }
+  exportSave() {
+    openTextBox({
+      title: 'SEU PROGRESSO', readOnly: true, text: save.exportCode(),
+      hint: 'Copie este código e guarde (no bloco de notas, no WhatsApp...). Para restaurar, use IMPORTAR PROGRESSO em qualquer versão do jogo.',
+      buttons: [
+        { label: 'COPIAR', onClick: async ({ text, msg, ta }) => { try { await navigator.clipboard.writeText(text); msg('Copiado!'); } catch { ta.select(); msg('Selecionei o código: use o copiar do celular.'); } } },
+        { label: 'FECHAR', onClick: ({ close }) => close() },
+      ],
+    });
+  }
+  importSave() {
+    openTextBox({
+      title: 'IMPORTAR PROGRESSO',
+      hint: 'Cole aqui o código exportado. Atenção: o progresso atual desta versão será substituído.',
+      buttons: [
+        { label: 'COLAR', onClick: async ({ setText, msg }) => { try { setText(await navigator.clipboard.readText()); } catch { msg('Toque e segure na caixa para colar.'); } } },
+        { label: 'IMPORTAR', onClick: ({ text, msg, close }) => {
+          if (save.importCode(text)) { close(); this.say('PROGRESSO IMPORTADO!'); sfx('victory'); }
+          else { msg('Código inválido. Confira se copiou ele inteiro.'); sfx('fail'); }
+        } },
+        { label: 'CANCELAR', onClick: ({ close }) => close() },
+      ],
+    });
   }
   setTab(k) { this.tab = k; this.row = 0; this.top = 0; sfx('move'); }
 
@@ -139,10 +170,10 @@ export class SettingsScene {
     this.back.draw(ctx);
     drawText(ctx, 'CONFIGURAÇÕES', VIEW_W / 2 + 20, 6, { align: 'center', scale: 2, color: '#fff6d6' });
     TABS.forEach((n, i) => {
-      const x = 40 + i * 82, on = i === this.tab;
-      ctx.fillStyle = on ? '#ffb3c7' : this.row < 0 && on ? '#ffe28a' : '#4a3f6b'; ctx.fillRect(x, 22, 78, 13);
-      if (this.row < 0 && on) { ctx.fillStyle = '#ffe28a'; ctx.fillRect(x, 34, 78, 1); }
-      drawText(ctx, n, x + 39, 26, { align: 'center', color: on ? '#2a2140' : '#d6cdee', shadow: on ? null : '#2a2140' });
+      const x = 34 + i * 64, on = i === this.tab;
+      ctx.fillStyle = on ? '#ffb3c7' : this.row < 0 && on ? '#ffe28a' : '#4a3f6b'; ctx.fillRect(x, 22, 60, 13);
+      if (this.row < 0 && on) { ctx.fillStyle = '#ffe28a'; ctx.fillRect(x, 34, 60, 1); }
+      drawText(ctx, n, x + 30, 26, { align: 'center', color: on ? '#2a2140' : '#d6cdee', shadow: on ? null : '#2a2140' });
     });
     const rows = this.rows();
     if (this.tab === 1 && input.device === 'touch') drawText(ctx, 'NO TOQUE OS BOTÕES SÃO FIXOS: AJUSTE EM TELA', VIEW_W / 2, 160, { align: 'center', color: '#a99cc9' });

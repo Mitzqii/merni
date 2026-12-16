@@ -246,3 +246,17 @@ test('nuvem chuvosa solta gotas em cima do gatinho', () => {
 test('móveis novos de banheiro e quarto existem', () => {
   for (const id of ['litterBox', 'bathtub', 'sink', 'towel', 'duck', 'bathRug', 'nightstand', 'desk', 'curtains', ...THEMED_IDS, ...PLUSH_IDS]) assert.ok(FURNITURE[id], id);
 });
+
+test('exportar e importar progresso por código', () => {
+  save.data.coins = 1234; save.data.gacha.chars = ['banani']; save.data.house.items.push({ uid: 999, id: 'sofa', x: 12 });
+  const code = save.exportCode();
+  assert.ok(code.startsWith('MERNI1:'));
+  save.reset();
+  assert.notEqual(save.data.coins, 1234);
+  assert.ok(save.importCode(code));
+  assert.equal(save.data.coins, 1234);
+  assert.ok(save.hasChar('banani'));
+  assert.ok(save.data.house.items.some(i => i.uid === 999));
+  assert.equal(save.importCode('lixo'), false);
+  assert.equal(save.importCode('MERNI1:' + btoa('{"a":1}')), false);
+});
