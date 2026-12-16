@@ -4,6 +4,10 @@ import { ACTIONS, DEFAULT_KEYS, DEFAULT_PAD } from '../config.js';
 
 const STORAGE_KEY = 'gvm.bindings.v1';
 
+export const PAD_NAMES = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'SELECT', 9: 'START', 10: 'L3', 11: 'R3', 12: 'CIMA', 13: 'BAIXO', 14: 'ESQ', 15: 'DIR' };
+export const padName = b => (b === undefined ? '-' : PAD_NAMES[b] ?? `B${b}`);
+export const keyName = code => (code ? code.replace('Key', '').replace('Digit', '').replace('Arrow', '').replace('Escape', 'ESC').replace('ShiftLeft', 'SHIFT').replace('ShiftRight', 'SHIFT D').replace('ControlLeft', 'CTRL').replace('Space', 'ESPAÇO').replace('Enter', 'ENTER').replace('Backspace', 'APAGAR').toUpperCase() : '-');
+
 function loadBindings() {
   const keys = structuredClone(DEFAULT_KEYS);
   const pad = structuredClone(DEFAULT_PAD);
@@ -34,6 +38,20 @@ export const input = {
   _padPrev: '',
   tap: null,               // {x,y} em coordenadas internas (menus por toque/clique)
 
+  capture: null,           // função que recebe a próxima tecla/botão (tela de mapear controles)
+  _padHeld: new Set(),
+
+  resetBindings() { this.bindings = { keys: structuredClone(DEFAULT_KEYS), pad: structuredClone(DEFAULT_PAD) }; this.saveBindings(); },
+  setBindings(b) {
+    this.bindings = { keys: { ...structuredClone(DEFAULT_KEYS), ...structuredClone(b.keys) }, pad: { ...structuredClone(DEFAULT_PAD), ...structuredClone(b.pad) } };
+    this.saveBindings();
+  },
+  // troca a tecla/botão principal de uma ação (mantém um atalho secundário, se houver)
+  bind(device, action, value) {
+    const list = this.bindings[device][action] || [];
+    this.bindings[device][action] = [value, ...list.filter(v => v !== value).slice(0, 1)];
+    this.saveBindings();
+  },
   saveBindings() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.bindings)); } catch {}
   },
@@ -47,6 +65,7 @@ export const input = {
 
   // ---- fontes ----
   keyDown(code) {
+    if (this.capture) { const fn = this.capture; this.capture = null; fn('keys', code); return; }
     this._keys.add(code);
     for (const a of ACTIONS) if (this.bindings.keys[a].includes(code)) this._latch.add(a);
     this.setDevice('keyboard');
@@ -64,6 +83,13 @@ export const input = {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const gp of pads) {
       if (!gp) continue;
+      if (this.capture) {          // mapeando: o primeiro botão apertado vira o novo botão da ação
+        const b = gp.buttons.findIndex((bt, i) => bt.pressed && !this._padHeld.has(i));
+        gp.buttons.forEach((bt, i) => (bt.pressed ? this._padHeld.add(i) : this._padHeld.delete(i)));
+        if (b >= 0) { const fn = this.capture; this.capture = null; fn('pad', b); }
+        return;
+      }
+      gp.buttons.forEach((bt, i) => (bt.pressed ? this._padHeld.add(i) : this._padHeld.delete(i)));
       for (const a of ACTIONS) {
         for (const b of this.bindings.pad[a]) if (gp.buttons[b]?.pressed) this._pad.add(a);
       }
@@ -97,20 +123,15 @@ export const input = {
 
   // Rótulo do botão para mostrar na tela conforme o dispositivo
   label(action) {
-    if (this.device === 'gamepad') {
-      const names = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'SELECT', 9: 'START', 12: 'CIMA', 13: 'BAIXO', 14: 'ESQ', 15: 'DIR' };
-      return names[this.bindings.pad[action]?.[0]] ?? '?';
-    }
+    if (this.device === 'gamepad') return padName(this.bindings.pad[action]?.[0]);
     if (this.device === 'touch') return 'TOQUE';
-    const code = this.bindings.keys[action]?.[0] ?? '?';
-    return code.replace('Key', '').replace('Arrow', '').replace('Escape', 'ESC').replace('ShiftLeft', 'SHIFT').replace('Space', 'ESPAÇO').replace('Enter', 'ENTER').toUpperCase();
+    return keyName(this.bindings.keys[action]?.[0]);
   },
 };
 
 export function attachKeyboard(target = window) {
-  const gameKeys = new Set(Object.values(input.bindings.keys).flat());
   target.addEventListener('keydown', e => {
-    if (gameKeys.has(e.code)) e.preventDefault();
+    if (input.capture || Object.values(input.bindings.keys).some(l => l.includes(e.code))) e.preventDefault();
     if (!e.repeat) input.keyDown(e.code);
   });
   target.addEventListener('keyup', e => input.keyUp(e.code));

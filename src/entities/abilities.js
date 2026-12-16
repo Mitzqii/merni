@@ -5,11 +5,13 @@ import { overlap } from '../world/physics.js';
 import { Projectile } from './projectile.js';
 import { S } from '../gfx/sprites.js';
 import { drawSprite } from '../gfx/pixel.js';
+import { sfx } from '../core/audio.js';
 
 // ---------- GOTA: magia azul (atordoa e puxa em área) ----------
 export const BLUE = { radius: 64, stunFrames: 120, minDist: 28 };
 
 export function castBlue(p, world) {
+  sfx('blue');
   const f = p.wallDir ? -p.wallDir : p.facing;
   let done = false;
   const detonate = function (w) {
@@ -32,6 +34,7 @@ export function castBlue(p, world) {
 
 // ---------- GOTA: PURPLE (tiro carregado, atravessa quem morre) ----------
 export function firePurple(p, world) {
+  sfx('big');
   const f = p.wallDir ? -p.wallDir : p.facing;
   const dmg = 3 + p.dmgBonus;
   world.shake = 3;
@@ -99,6 +102,7 @@ export class Spirit {
 export function summonSpirit(p, world) {
   world.summons = world.summons.filter(s => s.owner !== p);   // só um por vez
   world.summons.push(new Spirit(p));
+  sfx('spirit');
   world.burst(p.cx, p.y - 8, '#f4eeff', 10);
   return SPIRIT.cooldown;
 }
@@ -146,6 +150,7 @@ export function findGround(map, x, fromY) {
 }
 
 export function summonWorm(p, world) {
+  sfx('big');
   const x = p.cx + p.facing * 38;
   // não deixa a minhoca nascer dentro de uma parede
   const feet = p.y + p.h;

@@ -3,6 +3,7 @@ import { PHYS } from '../config.js';
 import { moveBody, overlap } from '../world/physics.js';
 import { S } from '../gfx/sprites.js';
 import { drawSprite } from '../gfx/pixel.js';
+import { sfx } from '../core/audio.js';
 
 export class Pickup {
   constructor(kind, x, y, opts = {}) {
@@ -58,6 +59,7 @@ export class Cushion {
     if (!this.used && !p.dead && overlap(this, p)) {
       this.used = true;
       p.hp = Math.min(p.maxHp, p.hp + 1);
+      sfx('heal');
       world.ring(this.x + 8, this.y, '#ffb3c7', 30);
       world.toast('DESCANSO: +1 CORAÇÃO');
     }

@@ -1,6 +1,7 @@
 // Lista de opções navegável por direcional, botão de confirmar ou toque/clique.
 import { drawText, textWidth } from '../gfx/font.js';
 import { S } from '../gfx/sprites.js';
+import { sfx } from '../core/audio.js';
 
 export class Menu {
   constructor(items, { x, y, spacing = 16, minW = 90, sel = 0, instant = false, maxVisible = 99 } = {}) {
@@ -21,6 +22,7 @@ export class Menu {
     const n = this.items.length;
     for (let k = 0; k < n; k++) { this.sel = (this.sel + d + n) % n; if (!this.items[this.sel].disabled) break; }
     this.scrollToSel();
+    sfx('move');
   }
   scrollToSel() {
     if (this.sel < this.top) this.top = this.sel;
@@ -42,6 +44,7 @@ export class Menu {
       if (!it.disabled && tap.x >= r.x && tap.x <= r.x + r.w && tap.y >= r.y && tap.y <= r.y + r.h) { this.sel = i; choose = true; }
     });
     if (choose && !this.items[this.sel].disabled) {
+      sfx('confirm');
       if (this.instant) return this.items[this.sel];
       this.blink = 8;   // piscadinha antes de confirmar
     }
@@ -90,6 +93,7 @@ export class BackButton {
     const t = input.tap;
     if (!t || t.x < this.x - 6 || t.x > this.x + this.w + 6 || t.y < this.y - 6 || t.y > this.y + this.h + 6) return false;
     input.tap = null;
+    sfx('back');
     return true;
   }
   draw(ctx) {

@@ -16,6 +16,7 @@ import { generateLevel } from '../world/generator.js';
 import { randomSeed } from '../world/rng.js';
 import { CHARACTERS } from '../entities/characters.js';
 import { SCN } from './registry.js';
+import { playMusic, sfx } from '../core/audio.js';
 
 export class MissionScene {
   constructor(charId, seed = randomSeed()) {
@@ -32,13 +33,14 @@ export class MissionScene {
     this.t = 0; this.endT = 0;
     this.back = new BackButton();
   }
-  enter() { setTouchDash(this.mods.dash || this.mods.airDash); setTouchGameplay(true); }
+  enter() { setTouchDash(this.mods.dash || this.mods.airDash); setTouchGameplay(true); playMusic('mission'); }
   exit() { setTouchGameplay(false); }
 
   // chamado quando a janela perde o foco
   onBlur() { if (this.state === 'play') this.pause(); }
 
   pause() {
+    sfx('pause');
     this.state = 'paused';
     setTouchGameplay(false);
     input.tap = null;
@@ -54,6 +56,8 @@ export class MissionScene {
   toMenu() { scenes.go(SCN.mainMenu); }
 
   endScreen(kind) {
+    sfx(kind === 'victory' ? 'victory' : 'defeat');
+    playMusic(kind === 'victory' ? 'title' : 'house');
     this.state = kind;
     setTouchGameplay(false);
     input.tap = null;

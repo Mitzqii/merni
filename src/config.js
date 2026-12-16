@@ -29,7 +29,7 @@ export const PHYS = {
 };
 
 export const COMBAT = {
-  chargeFrames: 180,     // 3 segundos segurando
+  chargeFrames: 90,      // 1,5 segundo segurando
   chargeShowAfter: 16,   // só mostra o brilho depois de um tempinho (toques rápidos não piscam)
 };
 

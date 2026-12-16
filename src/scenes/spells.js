@@ -10,6 +10,7 @@ import { S } from '../gfx/sprites.js';
 import { Menu, panel, BackButton } from '../ui/menu.js';
 import { SPELLS, SLOT_COUNT } from '../entities/equipment.js';
 import { SCN } from './registry.js';
+import { playMusic, sfx } from '../core/audio.js';
 
 export class SpellsScene {
   constructor() {
@@ -25,7 +26,7 @@ export class SpellsScene {
       { id: 'back', label: 'VOLTAR' },
     ];
   }
-  enter() { setTouchGameplay(false); this.back = new BackButton(); }
+  enter() { setTouchGameplay(false); this.back = new BackButton(); playMusic('title'); }
   say(m) { this.msg = m; this.msgT = 90; }
   update() {
     this.t++;

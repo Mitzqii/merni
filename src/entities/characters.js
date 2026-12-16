@@ -5,6 +5,7 @@ import { Projectile } from './projectile.js';
 import { S } from '../gfx/sprites.js';
 import { drawSprite } from '../gfx/pixel.js';
 import { castBlue, firePurple, summonSpirit, summonWorm } from './abilities.js';
+import { sfx } from '../core/audio.js';
 
 // ------------------------------------------------------------------
 // GOTA: gatinha maga, ataque à distância
@@ -30,6 +31,7 @@ export const MAGE = {
       onHit(enemy, w) { enemy.hurt(w, this.dmg, f * 2.2, -2.4); w.burst(this.x + 3, this.y + 3, '#ff9fb0', 5); },
     }));
     a.cd = 8; a.shootT = 12;
+    sfx('shoot');
   },
   attackPose: p => (p.atk.shootT > 0 && p.onGround ? 'shoot' : null),
   moveMultiplier: () => 1,
@@ -89,6 +91,7 @@ export const BRAWLER = {
   start(p, step) {
     const a = p.atk;
     a.step = step; a.t = 0; a.queued = false; a.hit.clear();
+    sfx('slash');
     if (p.wallDir) p.facing = -p.wallDir;
   },
   cancelAttack(p) { p.atk.step = 0; p.atk.queued = false; p.atk.thrustT = 0; },

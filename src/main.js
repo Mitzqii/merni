@@ -16,6 +16,9 @@ import { save } from './core/save.js';
 import { bossFrames } from './gfx/bossSprites.js';
 import { S } from './gfx/sprites.js';
 import { ALL_BOSSES } from './data/bosses.js';
+import { settings } from './core/settings.js';
+import { audioUnlock } from './core/audio.js';
+import { SettingsScene } from './scenes/settings.js';
 
 SCN.title = () => new TitleScene();
 SCN.mainMenu = () => new MainMenuScene();
@@ -24,8 +27,10 @@ SCN.mission = (id, seed) => new MissionScene(id, seed);
 SCN.spells = () => new SpellsScene();
 SCN.house = id => new HouseScene(id);
 SCN.market = () => new MarketScene();
+SCN.settings = () => new SettingsScene();
 
 save.load();
+settings.load();
 
 const app = document.getElementById('app');
 const { ctx } = createRenderer(app);
@@ -33,6 +38,9 @@ attachKeyboard();
 setupTouch(app);
 buildSprites();
 buildHouseSprites();
+
+// o navegador só libera som depois do primeiro toque/tecla
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, audioUnlock, { capture: true });
 
 const blur = () => scenes.current?.onBlur?.();
 addEventListener('blur', blur);

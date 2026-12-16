@@ -12,6 +12,7 @@ import { Menu, panel, BackButton } from '../ui/menu.js';
 import { CHARACTERS } from '../entities/characters.js';
 import { SCN } from './registry.js';
 import { save } from '../core/save.js';
+import { playMusic, sfx } from '../core/audio.js';
 
 function ground(ctx) {
   ctx.fillStyle = '#a8e6b0'; ctx.fillRect(0, 150, VIEW_W, 3);
@@ -27,6 +28,7 @@ export class TitleScene {
   constructor() { this.t = 0; this.scroll = 0; this.showLand = isTouchDevice(); }
   enter() {
     setTouchGameplay(false);
+    playMusic('title');
     // o botão do modo deitado age no próprio toque (exigência do navegador para tela cheia)
     input.immediateTap = (x, y) => {
       if (!this.showLand || !inBtn(x, y, LAND_BTN)) return false;
@@ -77,9 +79,10 @@ export class MainMenuScene {
       { label: 'FEITIÇOS', go: () => SCN.spells() },
       { label: 'CASINHA', go: () => SCN.select('house') },
       { label: 'MERCADO', go: () => SCN.market() },
-    ], { x: VIEW_W / 2, y: 54, spacing: 17, minW: 110 });
+      { label: 'CONFIGURAÇÕES', go: () => SCN.settings() },
+    ], { x: VIEW_W / 2, y: 48, spacing: 15, minW: 120 });
   }
-  enter() { setTouchGameplay(false); this.back = new BackButton(); }
+  enter() { setTouchGameplay(false); this.back = new BackButton(); playMusic('title'); }
   update() {
     this.t++;
     if (this.back.hit(input) || input.pressed.back) { scenes.go(SCN.title); return; }
@@ -105,7 +108,7 @@ export class SelectScene {
     this.t = 0; this.ids = ['mage', 'brawler']; this.chosen = -1; this.target = target;
     this.sel = Math.max(0, this.ids.indexOf(save.data.lastChar));
   }
-  enter() { setTouchGameplay(false); this.back = new BackButton(4, 162); }
+  enter() { setTouchGameplay(false); this.back = new BackButton(4, 162); playMusic('title'); }
   slotX(i) { return VIEW_W / 2 + (i === 0 ? -70 : 70); }
   update() {
     this.t++;

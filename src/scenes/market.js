@@ -13,6 +13,7 @@ import { FURNITURE, WALLPAPERS, INGREDIENTS, FOODS, SNACKS, SUPPLIES, SHOP_TABS 
 import * as H from '../house/houseLogic.js';
 import { previewSprite } from './house.js';
 import { SCN } from './registry.js';
+import { playMusic, sfx } from '../core/audio.js';
 
 function tabEntries(tab) {
   switch (tab) {
@@ -42,7 +43,7 @@ function iconOf(e) {
 
 export class MarketScene {
   constructor() { this.t = 0; this.tab = 0; this.msg = ''; this.msgT = 0; this.build(); }
-  enter() { setTouchGameplay(false); this.back = new BackButton(4, 6); }
+  enter() { setTouchGameplay(false); this.back = new BackButton(4, 6); playMusic('house'); }
   build(sel = 0) {
     this.entries = tabEntries(SHOP_TABS[this.tab].id);
     this.menu = new Menu([

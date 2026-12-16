@@ -4,6 +4,7 @@ import { moveBody, groundBelow } from '../world/physics.js';
 import { S } from '../gfx/sprites.js';
 import { drawSprite } from '../gfx/pixel.js';
 import { Projectile } from './projectile.js';
+import { sfx } from '../core/audio.js';
 
 export class Enemy {
   constructor(x, y, w, h, hp) {
@@ -26,12 +27,14 @@ export class Enemy {
     if (!this.alive) return;
     this.hp -= dmg;
     this.flash = 8;
+    sfx('hit');
     this.stun = 18;
     this.vx = kx; this.vy = ky;         // "quica" e é empurrado
     if (this.hp <= 0) this.die(world);
   }
   die(world) {
     this.alive = false;
+    sfx('pop');
     world.onEnemyKilled?.(this);
     world.burst(this.x + this.w / 2, this.y + this.h / 2, '#e3c7ff', 14);
     world.burst(this.x + this.w / 2, this.y + this.h / 2, '#ffffff', 6);

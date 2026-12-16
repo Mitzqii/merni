@@ -7,6 +7,7 @@ import { moveBody, touchingWall, groundBelow } from '../world/physics.js';
 import { S, CAT_AX } from '../gfx/sprites.js';
 import { drawSprite } from '../gfx/pixel.js';
 import { baseMods } from './equipment.js';
+import { sfx } from '../core/audio.js';
 
 export class Player {
   constructor(char, x, y, mods = baseMods()) {
@@ -39,6 +40,7 @@ export class Player {
       this.shieldCd = 900; this.invuln = 40;
       world.ring?.(this.cx, this.cy, '#9fd0ff', 24);
       world.toast?.('ESCUDINHO!');
+      sfx('shield');
       return false;
     }
     this.hp = Math.max(0, this.hp - dmg);
@@ -47,6 +49,7 @@ export class Player {
     const dir = fromX < this.x + this.w / 2 ? 1 : -1;
     this.vx = dir * 1.6; this.vy = -2.4;
     world.shake = 4;
+    sfx('hurt');
     world.burst(this.x + this.w / 2, this.y + 6, '#ffd0dc', 8);
     if (this.hp <= 0) { this.dead = true; this.deadT = 0; this.vy = -3.5; this.vx = 0; }
     return true;
@@ -75,9 +78,9 @@ export class Player {
     // --- dash (feitiços)
     const m = this.mods;
     if (!controlLocked && input.pressed.dash) {
-      if (m.dash && this.onGround && !this.dashT) { this.dashT = PHYS.dashFrames; if (dir) this.facing = dir; }
+      if (m.dash && this.onGround && !this.dashT) { this.dashT = PHYS.dashFrames; if (dir) this.facing = dir; sfx('dash'); }
       else if (m.airDash && !this.onGround && !this.airDashUsed && !this.wallDir) {
-        this.airDashT = PHYS.airDashFrames; this.airDashUsed = true; this.dashMomentum = true; this.dashT = 0;
+        this.airDashT = PHYS.airDashFrames; this.airDashUsed = true; this.dashMomentum = true; this.dashT = 0; sfx('dash');
       }
     }
     if (this.dashT > 0) {
@@ -122,7 +125,7 @@ export class Player {
     if (this.jumpBuf > 0) {
       if (this.coyote > 0) {
         if (this.dashT > 0) this.dashMomentum = true;     // pulo com dash = pulo longo
-        this.vy = PHYS.jumpVel; this.jumpBuf = 0; this.coyote = 0; this.dashT = 0;
+        this.vy = PHYS.jumpVel; this.jumpBuf = 0; this.coyote = 0; this.dashT = 0; sfx('jump');
       } else if (!this.onGround) {
         const wall = touchingWall(this, map, 1) ? 1 : touchingWall(this, map, -1) ? -1 : 0;
         if (wall) {               // chute na parede
@@ -131,11 +134,11 @@ export class Player {
           this.facing = -wall;
           this.wallLock = PHYS.wallJumpLock;
           this.jumpBuf = 0;
-          this.airDashT = 0;
+          this.airDashT = 0; sfx('jump');
           this.dashMomentum = !!input.down.dash && (m.dash || m.airDash);   // chute com dash, estilo X
           world.puff(wall > 0 ? this.x + this.w : this.x, this.y + this.h / 2);
         } else if (m.doubleJump && !this.doubleUsed) {      // pulo duplo
-          this.vy = PHYS.doubleJumpVel; this.doubleUsed = true; this.jumpBuf = 0; this.airDashT = 0;
+          this.vy = PHYS.doubleJumpVel; this.doubleUsed = true; this.jumpBuf = 0; this.airDashT = 0; sfx('jump');
           world.burst(this.cx, this.y + this.h, '#ffffff', 5);
         }
       }
@@ -167,6 +170,7 @@ export class Player {
     const holding = !!(input.down.attack || input.down.charge);
     if (holding) {
       this.charge = Math.min(this.charge + 1, this.chargeNeeded + 600);
+      if (this.charge === this.chargeNeeded) sfx('chargeFull');
       if (this.charge > COMBAT.chargeShowAfter && this.anim % 4 === 0) world.sparkle?.(this.cx, this.cy, this.charged ? this.char.chargeColor : '#ffffff');
     } else if (this.wasHolding) {
       if (this.charge >= this.chargeNeeded) this.char.chargedAttack(this, world);

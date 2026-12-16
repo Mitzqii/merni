@@ -6,6 +6,7 @@ import { Projectile } from './projectile.js';
 import { ENEMY_TYPES } from './enemies.js';
 import { drawSprite } from '../gfx/pixel.js';
 import { bossFrames } from '../gfx/bossSprites.js';
+import { sfx } from '../core/audio.js';
 
 // ---------- perigos no chão (espinhos que brotam) ----------
 export class Hazard {
@@ -231,7 +232,7 @@ export class Boss {
 
   hurt(world, dmg) {
     if (!this.alive || this.hidden || this.state === 'sleep' || this.state === 'intro') return;
-    this.hp -= dmg; this.flash = 6;
+    this.hp -= dmg; this.flash = 6; sfx('hit');
     if (this.hp <= 0) { this.hp = 0; this.alive = false; this.set('dying'); world.shake = 10; world.onEnemyKilled?.(this); }
   }
 

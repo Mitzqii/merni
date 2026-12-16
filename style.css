@@ -3,7 +3,11 @@ html, body { margin: 0; height: 100%; background: #1d1630; overflow: hidden; tou
 #screen { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
 
 /* ---- controles de toque ---- */
-#touch { position: fixed; inset: 0; pointer-events: none; display: none; font-family: monospace; }
+#touch { position: fixed; inset: 0; pointer-events: none; display: none; font-family: monospace; --ts: 1; --ta: .6; }
+#touch .dpad, #touch .b { opacity: var(--ta); }
+#touch .b.on { opacity: 1; }
+#touch .btns { transform: scale(var(--ts)); transform-origin: right bottom; }
+#touch .dpad { transform: scale(var(--ts)); transform-origin: left bottom; }
 #touch.show { display: block; }
 #touch .dpad, #touch .b { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
 #touch .dpad {
@@ -32,10 +36,9 @@ html, body { margin: 0; height: 100%; background: #1d1630; overflow: hidden; tou
 #touch.has-dash .da { display: block; }
 #touch .it { width: 46px; height: 46px; right: 160px; bottom: 4px; font-size: 9px; }
 /* ---- modo deitado: controles translúcidos e um pouco menores ---- */
-body.land #touch .dpad, body.land #touch .b { opacity: .42; }
-body.land #touch .b.on { opacity: .85; }
-body.land #touch .btns { transform: scale(.88); transform-origin: right bottom; }
-body.land #touch .dpad { transform: scale(.9); transform-origin: left bottom; bottom: 12px; }
-body.land #touch .pause { opacity: .5; }
+body.land #touch .dpad, body.land #touch .b { opacity: calc(var(--ta) * .7); }
+body.land #touch .b.on { opacity: .9; }
+body.land #touch .btns { transform: scale(calc(var(--ts) * .88)); }
+body.land #touch .dpad { transform: scale(calc(var(--ts) * .9)); bottom: 12px; }
 body.land #app { background: #000; }
 #touch .pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 10px; font-size: 14px; }

@@ -2,6 +2,7 @@
 // então segurar "direita" e apertar "pular" ao mesmo tempo funciona.
 import { input } from './input.js';
 import { display } from './renderer.js';
+import { settings } from './settings.js';
 
 let root, gameplayVisible = false;
 
@@ -63,6 +64,7 @@ export function setupTouch(container) {
   pad.addEventListener('lostpointercapture', end);
 
   root.addEventListener('contextmenu', e => e.preventDefault());
+  applyTouchStyle();
   input.onDeviceChange(refresh);
   if (matchMedia('(pointer: coarse)').matches) input.setDevice('touch');
   refresh();
@@ -78,6 +80,14 @@ export function setTouchGameplay(on) {
   gameplayVisible = on;
   if (!on) for (const a of ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'pause', 'dash', 'charge', 'item']) input._touch.delete(a);
   refresh();
+}
+
+// tamanho e opacidade dos botões (Configurações > Tela)
+export function applyTouchStyle() {
+  if (!root) return;
+  const t = settings.data.touch;
+  root.style.setProperty('--ts', [0.8, 1, 1.2][t.size] ?? 1);
+  root.style.setProperty('--ta', (t.alpha / 10).toFixed(2));
 }
 
 // O botão de dash só aparece com o feitiço equipado.

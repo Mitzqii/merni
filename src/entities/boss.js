@@ -6,6 +6,7 @@ import { moveBody } from '../world/physics.js';
 import { Projectile } from './projectile.js';
 import { S } from '../gfx/sprites.js';
 import { drawSprite } from '../gfx/pixel.js';
+import { sfx } from '../core/audio.js';
 
 export class KingGoo {
   constructor(x, y) {
@@ -23,6 +24,7 @@ export class KingGoo {
     if (!this.alive || this.state === 'sleep' || this.state === 'intro') return;
     this.hp -= dmg;
     this.flash = 6;
+    sfx('hit');
     if (this.hp <= 0) {
       this.hp = 0; this.alive = false; this.set('dying');
       world.onEnemyKilled?.(this);

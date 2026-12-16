@@ -14,6 +14,7 @@ import { flashOf } from '../gfx/pixel.js';
 import * as H from '../house/houseLogic.js';
 import { HouseCat, CELL, ROOM_W, FLOOR_Y, WALL_BASE } from '../house/houseCat.js';
 import { SCN } from './registry.js';
+import { playMusic, sfx } from '../core/audio.js';
 
 const VERBS = {
   sleep: 'DORMIR', sit: 'SENTAR', cook: 'COZINHAR', shelf: 'VER ESTANTE', lamp: 'LUZ', play: 'BRINCAR',
@@ -57,7 +58,7 @@ export class HouseScene {
   get showBack() { return !['explore', 'cooking'].includes(this.state); }
   get me() { return this.cats.find(c => c.controlled); }
   get other() { return this.cats.find(c => !c.controlled); }
-  enter() { setTouchDash(false); setTouchGameplay(true); }
+  enter() { setTouchDash(false); setTouchGameplay(true); playMusic('house'); }
   exit() { setTouchGameplay(false); }
   say(text, frames = 150) { this.msg = text; this.msgT = frames; }
   onBlur() {}
@@ -84,7 +85,7 @@ export class HouseScene {
   }
   interact(n) {
     const me = this.me;
-    if (n.kind === 'cat') { me.say('heart', 70); this.other.cuddle(); this.burst(me.x, me.y - 20, '#ff9fb8', 6); return; }
+    if (n.kind === 'cat') { sfx('meow'); me.say('heart', 70); this.other.cuddle(); this.burst(me.x, me.y - 20, '#ff9fb8', 6); return; }
     if (n.kind === 'door') { scenes.go(SCN.mainMenu); return; }
     const it = n.item, d = FURNITURE[it.id], cx = it.x * CELL + d.w * CELL / 2;
     switch (d.use) {
@@ -100,6 +101,7 @@ export class HouseScene {
       case 'clock': { const d2 = new Date(); this.say(`SÃO ${String(d2.getHours()).padStart(2, '0')}:${String(d2.getMinutes()).padStart(2, '0')}`); break; }
       case 'window': me.say('note'); this.say('QUE CÉU BONITO...', 90); break;
       case 'plant': {
+        sfx('water');
         const grew = H.water(it.uid);
         for (let i = 0; i < 8; i++) this.particles.push({ x: cx + (Math.random() - 0.5) * 10, y: FLOOR_Y - 30, vx: 0, vy: 0.5 + Math.random(), life: 25, color: '#7fb8ff' });
         me.say('drop', 60);
@@ -108,6 +110,7 @@ export class HouseScene {
       }
       case 'pet': {
         const r = H.feedPet(it.uid);
+        sfx(r === 'fed' ? 'plop' : r === 'full' ? 'meow' : 'fail');
         if (r === 'fed') { me.say('food', 70); this.say(`${d.name} COMEU! (RAÇÃO: ${save.data.house.petFood})`); }
         else if (r === 'full') { me.say('heart', 70); this.say(`${d.name} ESTÁ FELIZ E SATISFEITO`, 100); }
         else { me.say('sad', 70); this.say('SEM RAÇÃO! COMPRE NO MERCADO'); }
@@ -260,7 +263,7 @@ export class HouseScene {
     }
     if (!confirm) return;
     if (this.moving) {
-      if (H.moveItem(this.moving.uid, c.cell)) { this.say('PRONTINHO!', 60); this.moving = null; }
+      if (H.moveItem(this.moving.uid, c.cell)) { sfx('place'); this.say('PRONTINHO!', 60); this.moving = null; }
       else this.say('NÃO CABE AQUI', 60);
       return;
     }
@@ -291,6 +294,7 @@ export class HouseScene {
       const placed = H.place(it.place, this.cursor.cell) ||
         H.place(it.place, this.cursor.cell - FURNITURE[it.place].w + 1);      // tenta encostar à esquerda
       back();
+      sfx(placed ? 'place' : 'fail');
       this.say(placed ? 'COLOCADO!' : 'NÃO CABE AQUI', 70);
     }
   }
@@ -315,6 +319,7 @@ export class HouseScene {
     if (!H.canCook(it.recipe)) { this.say('FALTAM INGREDIENTES', 80); return; }
     this.cookingRecipe = it.recipe;
     this.state = 'cooking'; this.cookT = 0; this.menu = null;
+    sfx('sizzle');
     this.me.stopActivity(); this.me.act = { kind: 'cook', t: 999 };
   }
   updateCooking() {
@@ -324,6 +329,7 @@ export class HouseScene {
     this.me.updateControlled({ down: {}, pressed: {} });
     if (this.cookT < 60) return;
     H.cook(this.cookingRecipe);
+    sfx('ding');
     const f = this.cookingRecipe.food;
     this.me.stopActivity(); this.me.say('heart', 80);
     this.openCook();

@@ -14,6 +14,7 @@ import { baseMods, randomLockedSpell, SPELL_BY_ID } from '../entities/equipment.
 import { save } from '../core/save.js';
 import { pickFood, eatFood, foodCount } from '../house/houseLogic.js';
 import { FOODS } from '../data/catalog.js';
+import { sfx, playMusic } from '../core/audio.js';
 
 const MAX_PARTICLES = 250;
 
@@ -108,6 +109,7 @@ export class World {
     else if (r < 0.77) this.drop('heart', x, y);
   }
   openChest(c) {
+    sfx('chest');
     this.burst(c.x + 8, c.y, '#ffd75e', 12);
     const sp = randomLockedSpell(save.data.spells);
     if (sp) this.drop('spell', c.x + 8, c.y, { spellId: sp, vx: 0 });
@@ -115,9 +117,10 @@ export class World {
   }
   collect(it) {
     const p = this.player;
-    if (it.kind === 'coin') { save.addCoins(it.value); this.run.coins += it.value; this.burst(it.x + 4, it.y + 4, '#ffd75e', 3); }
-    else if (it.kind === 'heart') { p.hp = Math.min(p.maxHp, p.hp + 1); this.burst(it.x + 4, it.y + 4, '#ff7a9c', 5); }
+    if (it.kind === 'coin') { sfx('coin'); save.addCoins(it.value); this.run.coins += it.value; this.burst(it.x + 4, it.y + 4, '#ffd75e', 3); }
+    else if (it.kind === 'heart') { sfx('heal'); p.hp = Math.min(p.maxHp, p.hp + 1); this.burst(it.x + 4, it.y + 4, '#ff7a9c', 5); }
     else if (it.kind === 'spell') {
+      sfx('spell');
       if (save.unlock(it.spellId)) this.run.spells.push(it.spellId);
       this.toast(`NOVO FEITIÇO: ${SPELL_BY_ID[it.spellId].name}!`);
       this.ring(it.x + 6, it.y + 6, '#ffe28a', 40);
@@ -130,6 +133,7 @@ export class World {
     if (p.hp >= p.maxHp) { this.toast('VIDA CHEIA!'); this.eatCd = 30; return; }
     const id = pickFood(p.maxHp - p.hp);
     const heal = eatFood(id);
+    sfx('heal');
     p.hp = Math.min(p.maxHp, p.hp + heal);
     this.eatCd = 45;
     this.burst(p.cx, p.y + 4, '#ff9fb8', 10);
@@ -169,6 +173,7 @@ export class World {
       this.gateClosed = true;
       this.map.fill(a.gateX, a.gateTop, a.gateX, this.map.h - 3, SOLID);
       for (const b of this.bosses) b.wake();
+      sfx('roar'); playMusic('boss');
       this.shake = 5;
       if (this.bossDef.rare) this.toast('UM VISITANTE RARÍSSIMO APARECEU!');
       else if (this.bossDef.cat) this.toast('ENCONTRO ESPECIAL!');
