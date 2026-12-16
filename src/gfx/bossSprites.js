@@ -51,6 +51,8 @@ function monster(L, mode) {
       case 'hat': a.rect(cx - rx - 2, top + 1, rx * 2 + 4, 2, '#e8c29a'); a.rect(cx - 6, top - 5, 12, 6, '#c99c72'); a.rect(cx - 6, top - 1, 12, 1, '#ff7a8a'); break;
       case 'bow': a.rect(cx + 2, top - 2, 3, 3, acc); a.rect(cx + 7, top - 2, 3, 3, acc); a.px(cx + 6, top - 1, acc); break;
       case 'bell': for (const d of [-1, 1]) a.ellipse(cx + d * 8, top - 1, 3.5, 3, '#ffd75e'); break;
+      case 'cherry': a.rect(cx, top - 7, 1, 4, '#7fcf9a'); a.ellipse(cx, top - 2, 3, 3, '#ff4a6a'); a.px(cx - 1, top - 3, '#ffffff'); break;
+      case 'toast': for (const d of [-6, 2]) { a.rect(cx + d, top - 7, 6, 8, acc); a.rect(cx + d + 1, top - 6, 4, 6, '#f0c890'); } break;
       case 'moon': a.ellipse(cx, top - 4, 4, 4, '#fff6d6'); a.ellipse(cx + 2, top - 5, 3, 3, null); break;
     }
     if (L.extra === 'spikes') for (let i = -2; i <= 2; i++) { const x = Math.round(cx + i * rx * 0.35); a.rect(x, top - 2, 2, 2, acc); a.px(x, top - 3, acc); }

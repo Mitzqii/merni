@@ -38,6 +38,7 @@ export class CookingGame {
     this.t++;
     if (this.type === 'cut') {
       if (press) { const d = Math.abs(this.needle - this.center); this.finish(d <= this.perfect ? 2 : d <= this.zone / 2 ? 1 : 0); }
+      else if (this.t > 480) this.finish(0);      // esqueceu? a receita segue
     } else if (this.type === 'mash') {
       if (press) this.count++;
       if (this.t >= MASH.frames) this.finish(this.count >= MASH.great ? 2 : this.count >= MASH.good ? 1 : 0);
@@ -46,6 +47,7 @@ export class CookingGame {
       const released = this.wasHeld && !held;
       this.wasHeld = held;
       const L = this.level;
+      if (!held && L === 0 && this.t > 300) return this.finish(0);
       if (L >= 1 || (released && L > 0.05)) this.finish(L >= HEAT.lo && L <= HEAT.hi ? 2 : L >= HEAT.okLo && L < HEAT.okHi ? 1 : 0);
     }
   }

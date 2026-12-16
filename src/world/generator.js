@@ -43,7 +43,8 @@ class Builder {
     const p = this.progress;
     return this.rng.weighted([['slime', 3], ['hopper', 1 + p * 2], ['spiky', p * 2], ['turret', 0.6 + p]]);
   }
-  flyer(tx, ty) { this.enemy('flyer', tx, Math.max(2, ty)); }
+  // inimigo voador sorteado (fantasminha e nuvem aparecem mais na segunda metade)
+  flyer(tx, ty) { this.enemy(this.rng.weighted([['flyer', 3], ['ghost', this.progress * 2], ['cloud', 0.4 + this.progress * 1.5]]), tx, Math.max(2, ty)); }
 }
 
 // ------------------------------------------------------------------

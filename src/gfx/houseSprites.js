@@ -262,7 +262,7 @@ function souvenirSprite(sv) {
   if (sv.kind === 'star') { g.fillStyle = '#ffe28a'; g.fillRect(5, 19, 1, 1); g.fillRect(12, 20, 1, 1); }
   let src;
   if (sv.bossId) src = bossFrames(BOSS_BY_ID[sv.bossId]).idle;
-  else src = { slime: S.slime[0], flyer: S.flyer[0], hopper: S.hopper[0], turret: S.turret[0], spiky: S.spiky[0] }[sv.type];
+  else src = { slime: S.slime[0], flyer: S.flyer[0], hopper: S.hopper[0], turret: S.turret[0], spiky: S.spiky[0], ghost: S.ghost[0], cloud: S.cloud[0] }[sv.type];
   const k = Math.min(16 / src.width, 16 / src.height, 1);
   const w = Math.max(1, Math.round(src.width * k)), h = Math.max(1, Math.round(src.height * k));
   g.drawImage(src, Math.round(9 - w / 2), 18 - h, w, h);

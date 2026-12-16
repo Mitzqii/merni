@@ -61,7 +61,7 @@ src/
     market.js          mercado por abas
     mission.js         missão, HUD, pausa, confirmação, derrota, vitória
     spells.js          tela de feitiços (5 espaços)
-tests/                 67 testes: física, combate, habilidades, feitiços, drops, save, geração, casa, chefes, souvenirs
+tests/                 90 testes: física, combate, feitiços, geração, casa, chefes, banner, cozinha, configurações
 ```
 
 Regras do projeto:
@@ -116,3 +116,14 @@ Para criar um segmento novo, adicione uma entrada em `SEGMENTS` (`generator.js`)
 
 - **Botão "< VOLTAR":** aparece na tela em todos os menus, incluindo menu principal, seleção, feitiços, mercado, submenus da casinha e pausa da missão. No teclado continua sendo ESC e no controle, B.
 - **Tela deitada:** é um botão na tela inicial que só aparece em aparelhos com toque. Ao ligar, o jogo tenta entrar em tela cheia e travar na horizontal. Se o celular estiver em pé e não girar sozinho, o jogo gira por conta própria. O quadro é ampliado ao máximo e os controles ficam translúcidos. A escolha fica salva.
+
+## Atualização: Banani, banner, casinha maior e som
+
+- **Som:** todo sintetizado com Web Audio, sem arquivos. São 5 músicas e mais de 30 efeitos, com volume separado para música, golpes, itens, menus e casinha.
+- **Configurações:** volumes, mapeamento de teclado e controle (aperte a nova tecla) com 3 presets, e tamanho e opacidade dos botões de toque.
+- **Ataque carregado:** agora leva 1,5 s, metade do tempo de antes.
+- **Banani:** o 3º gatinho, liberado no banner. Golpes físicos de alcance maior. A magia é uma investida reta com 4 de dano e invulnerabilidade. O carregado faz 4 investidas indo e voltando, com 3 de dano cada.
+- **Banner:** cada chefe dá 2 giros. As chances são 3% do giro 1 ao 30, 10% do 31 ao 49 e garantido no 50, e o pity zera ao ganhar. Os outros prêmios são 10 moedas, móvel, pelúcia, feitiço ou móvel temático do Banani. O Banani repetido vira 60 moedas. Tem animação especial dourada e roxa.
+- **Casinha:** ficou com 3 cômodos: sala, banheiro (caixinha de areia que suja, banheira, pia) e o quarto do Banani, que abre quando ele vem. Cada cômodo tem papel de parede próprio, e dá para girar móveis.
+- **Cozinha:** virou minigame (cortar, mexer, esquentar). Fazer tudo perfeito rende porção dupla. São 9 receitas.
+- **Conteúdo:** +4 chefes (24 no total), +2 inimigos (fantasminha e nuvem chuvosa), +6 pelúcias, +8 itens temáticos e +9 móveis de banheiro e quarto.

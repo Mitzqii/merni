@@ -3,7 +3,7 @@
 import { BOSSES, SPECIALS, RARE } from './bosses.js';
 import { FURNITURE } from './catalog.js';
 
-export const ENEMY_NAMES = { slime: 'GOSMINHA', flyer: 'MORCEGUINHO', hopper: 'PULA-PULA', turret: 'OLHO-TORRE', spiky: 'OURIÇO' };
+export const ENEMY_NAMES = { slime: 'GOSMINHA', flyer: 'MORCEGUINHO', hopper: 'PULA-PULA', turret: 'OLHO-TORRE', spiky: 'OURIÇO', ghost: 'FANTASMINHA', cloud: 'NUVEM CHUVOSA' };
 
 export const SOUVENIRS = [
   ...Object.entries(ENEMY_NAMES).map(([type, n]) => ({ id: 'souv_' + type, type, kind: 'mini', name: `MINI ${n}`, from: n })),

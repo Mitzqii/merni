@@ -43,6 +43,14 @@ export const BOSSES = [
     look: { shape: 'heart', rx: 16, ry: 14, color: '#ff7a9c', accent: '#ffd0dc', top: 'none', eyes: 2, mouth: 'o', extra: 'crack' } },
   { id: 'moonShadow', name: 'SOMBRA LUNAR', hp: 34, move: 'hover', attacks: ['teleport', 'beam', 'orbit', 'spikes'],
     look: { shape: 'round', rx: 15, ry: 15, color: '#4a3f6b', accent: '#fff6d6', top: 'moon', eyes: 3, mouth: 'none', extra: 'wings' } },
+  { id: 'woolSpider', name: 'ARANHA DE LÃ', hp: 30, move: 'hover', attacks: ['bounce', 'homing', 'summon'], minion: 'hopper',
+    look: { shape: 'round', rx: 14, ry: 12, color: '#d9a8ff', accent: '#ff9fb8', top: 'none', eyes: 3, mouth: 'smile', extra: 'legs' } },
+  { id: 'iceCream', name: 'SORVETÃO', hp: 30, move: 'ground', attacks: ['hop', 'rain', 'spit'],
+    look: { shape: 'tall', rx: 13, ry: 15, color: '#fff0f5', accent: '#ff9fb8', top: 'cherry', eyes: 2, mouth: 'o' } },
+  { id: 'puffer', name: 'BAIACU BALÃO', hp: 32, move: 'hover', attacks: ['orbit', 'spikes', 'charge'],
+    look: { shape: 'round', rx: 15, ry: 14, color: '#ffe28a', accent: '#ff9f5e', top: 'none', eyes: 2, mouth: 'o', extra: 'spikes' } },
+  { id: 'toaster', name: 'TORRADEIRA BRAVA', hp: 32, move: 'static', attacks: ['spit', 'beam', 'bounce'],
+    look: { shape: 'wide', rx: 17, ry: 12, color: '#c6cfe0', accent: '#c97a3a', top: 'toast', eyes: 2, mouth: 'fangs' } },
 ];
 
 // Encontros especiais: gatinhos originais. 20% de chance de substituir o chefe.

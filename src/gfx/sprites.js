@@ -15,6 +15,9 @@ export const PALETTES = {
       const G = '#3fbf6a';
       R(9, 4 + hd, 4, 1, G); R(12, 4 + hd, 4, 1, G); P(9, 5 + hd, G); P(9, 6 + hd, G); P(15, 5 + hd, G); P(15, 6 + hd, G);
       R(9, 7 + hd, 3, 1, G); R(13, 7 + hd, 3, 1, G); P(12, 5 + hd, G);
+      // lentes claras com olhinhos (para não parecer máscara)
+      R(10, 5 + hd, 2, 2, '#e6fbe9'); R(13, 5 + hd, 2, 2, '#e6fbe9');
+      P(11, 5 + hd, '#3b2a1a'); P(11, 6 + hd, '#3b2a1a'); P(14, 5 + hd, '#3b2a1a'); P(14, 6 + hd, '#3b2a1a');
       R(11, 10, 2, 1, '#2e8a4e'); R(11, 11, 2, 2, G); R(11, 13, 2, 1, '#2e8a4e');
     } },
   brawler: { base: '#4a4260', shade: '#332c46', belly: '#5e5578', pink: '#ff9fb8', accent: '#ff7a8a', accent2: '#ffd75e', eye: '#ffd75e', eyeStyle: 'slit' },
@@ -126,6 +129,16 @@ function buildEnemies() {
   S.turret = [0, 1].map(f => makeSprite(18, 18, a => {
     a.rect(4, 7, 10, 10, '#a99cc9'); a.rect(3, 5, 12, 3, '#8f84a8'); a.rect(5, 15, 8, 1, '#8f84a8');
     a.ellipse(9, 10.5, 3.5, 3, f ? '#ff9fb8' : '#ffffff'); a.rect(10, 10, 1, 2, OUTLINE);
+  }));
+  S.ghost = [0, 1].map(f => makeSprite(18, 18, a => {
+    a.ellipse(9, 8, 6, 6, '#f4eeff'); a.rect(3, 8, 13, 6, '#f4eeff');
+    for (let x = 3; x < 16; x++) if ((x + f) % 3 === 0) a.px(x, 14, '#f4eeff');
+    a.rect(6, 7, 2, 2, '#9d8cff'); a.rect(11, 7, 2, 2, '#9d8cff'); a.rect(8, 11, 3, 1, OUTLINE);
+  }, '#6b5f86'));
+  S.cloud = [0, 1].map(f => makeSprite(22, 16, a => {
+    a.ellipse(7, 9, 5, 4, '#dfe6f5'); a.ellipse(14, 9, 6, 4.5, '#dfe6f5'); a.ellipse(10.5, 6, 5, 4, '#dfe6f5');
+    a.px(8, 8, OUTLINE); a.px(13, 8, OUTLINE); a.rect(10, 10, 2, 1, OUTLINE);
+    a.px(f ? 6 : 15, 14, '#7fb8ff');
   }));
   S.spiky = [0, 1].map(f => makeSprite(18, 14, a => {
     for (let i = 0; i < 6; i++) { const x = 3 + i * 2 + (f && i % 2 ? 1 : 0); a.rect(x, 3 + (i % 2), 1, 3, '#c99c72'); }

@@ -151,12 +151,60 @@ export class Spiky extends Slime {
   }
 }
 
+// Fantasminha: aparece e some. Invisível, não machuca e não pode ser acertado.
+export class Ghost extends Enemy {
+  constructor(x, y) { super(x, y, 12, 12, 2); this.type = 'ghost'; this.baseY = y; this.realY = y; this.cycle = Math.floor(Math.random() * 240); }
+  get visible() { return this.cycle % 240 < 150; }
+  update(world) {
+    this.tick(); this.cycle++;
+    const p = world.player;
+    if (this.pullT > 0) this.x += this.pullVx();
+    else if (!this.stunned && this.visible) {
+      this.facing = p.cx < this.cx ? -1 : 1;
+      this.x += this.facing * 0.45;
+      this.baseY += Math.sign(p.cy - this.baseY) * 0.25;
+    }
+    this.realY = this.baseY + Math.sin(this.t * 0.05) * 6;
+    this.y = this.visible ? this.realY : -9999;   // sumido = fora de alcance
+  }
+  draw(ctx, cam) {
+    const k = this.cycle % 240;
+    const alpha = k < 150 ? (k > 120 ? (150 - k) / 30 : Math.min(1, k / 20)) : 0.12;
+    ctx.globalAlpha = alpha;
+    drawSprite(ctx, S.ghost[(this.t >> 3) & 1], this.cx - cam.x, this.realY + this.h + 3 - cam.y, this.facing, this.flash > 0);
+    ctx.globalAlpha = 1;
+    if (this.visible) this.drawDizzy(ctx, cam);
+  }
+}
+
+// Nuvem chuvosa: voa no alto e solta gotas quando passa em cima do gatinho.
+export class Cloud extends Enemy {
+  constructor(x, y) { super(x, y, 16, 10, 2); this.type = 'cloud'; this.cool = 60; }
+  update(world) {
+    this.tick();
+    const p = world.player;
+    if (this.pullT > 0) { this.x += this.pullVx(); return; }
+    if (this.stunned) return;
+    if (Math.abs(p.cx - this.cx) < 220) this.x += Math.sign(p.cx - this.cx) * 0.6;
+    if (--this.cool <= 0 && Math.abs(p.cx - this.cx) < 18 && p.y > this.y) {
+      world.projectiles.push(new Projectile({ owner: 'enemy', sprite: 'enemyShot', dmg: 1, steerable: true, x: this.cx - 3, y: this.y + 10, w: 6, h: 6, vx: 0, vy: 0.5, gravity: 0.08, life: 160 }));
+      this.cool = 110;
+    }
+  }
+  draw(ctx, cam) {
+    drawSprite(ctx, S.cloud[(this.t >> 4) & 1], this.cx - cam.x, this.y + this.h + 4 - cam.y, this.facing, this.flash > 0);
+    this.drawDizzy(ctx, cam);
+  }
+}
+
 export const ENEMY_TYPES = {
   slime: (tx, ty) => new Slime(tx * TILE + 2, ty * TILE - 10),
   flyer: (tx, ty) => new Flyer(tx * TILE + 2, ty * TILE),
   hopper: (tx, ty) => new Hopper(tx * TILE + 2, ty * TILE - 10),
   turret: (tx, ty) => new Turret(tx * TILE + 2, ty * TILE - 14),
   spiky: (tx, ty) => new Spiky(tx * TILE + 2, ty * TILE - 10),
+  ghost: (tx, ty) => new Ghost(tx * TILE + 2, ty * TILE),
+  cloud: (tx, ty) => new Cloud(tx * TILE, ty * TILE),
 };
 export const GROUND_TYPES = ['slime', 'hopper', 'turret', 'spiky'];
 export const ENEMY_NAMES = { slime: 'GOSMINHA', flyer: 'MORCEGUINHO', hopper: 'PULA-PULA', turret: 'OLHO-TORRE', spiky: 'OURIÇO' };

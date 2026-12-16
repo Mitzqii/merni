@@ -50,7 +50,7 @@ test('inimigos nunca nascem dentro de paredes, e gosminhas nascem com chão emba
   for (const s of SEEDS) {
     const { map, spawns } = gen(s);
     for (const sp of spawns) {
-      if (sp.type !== 'flyer') {
+      if (!['flyer', 'ghost', 'cloud'].includes(sp.type)) {
         assert.equal(map.get(sp.tx, sp.ty - 1), EMPTY, `gosma enterrada (${s})`);
         assert.ok([SOLID, ONEWAY].includes(map.get(sp.tx, sp.ty)), `gosma sem chão (${s})`);
       } else {

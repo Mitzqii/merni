@@ -38,8 +38,8 @@ function fight(def) {
   return { w, f, out, used };
 }
 
-test('todos os 29 chefes lutam: usam seus ataques, ficam na arena e podem ser vencidos', () => {
-  assert.equal(BOSSES.length, 20);
+test('todos os chefes lutam: usam seus ataques, ficam na arena e podem ser vencidos', () => {
+  assert.equal(BOSSES.length, 24);
   assert.equal(SPECIALS.length + 1, 9);
   for (const def of ALL_BOSSES) {
     const r = fight(def);
@@ -81,15 +81,15 @@ test('sorteio: ~20% especiais, ~1% raro, catálogo cresce com as vitórias', () 
   assert.ok(rare > 100 && rare < 320, `raro: ${rare}`);
   assert.ok((sp + rare) / 20000 > 0.17 && (sp + rare) / 20000 < 0.23);
   assert.equal(seen0.size, 6);
-  assert.equal(seen9.size, 20);
+  assert.equal(seen9.size, BOSSES.length);
 });
 
 test('mesma semente, mesmo chefe', () => {
   assert.equal(generateLevel(123456).bossId, generateLevel(123456).bossId);
 });
 
-test('souvenirs: 34 no catálogo, cada um vira item decorável', () => {
-  assert.equal(SOUVENIRS.length, 5 + 20 + 8 + 1);
+test('souvenirs: um por inimigo e por chefe, cada um vira item decorável', () => {
+  assert.equal(SOUVENIRS.length, 7 + 24 + 8 + 1);
   for (const s of SOUVENIRS) assert.equal(FURNITURE[s.id]?.layer, 'floor');
 });
 
@@ -134,7 +134,7 @@ test('novos inimigos: pula-pula salta, olho-torre atira, ouriço é resistente',
 test('fases geradas usam os novos inimigos', () => {
   const types = new Set();
   for (let s = 1; s < 30; s++) for (const sp of generateLevel(s * 1000).spawns) types.add(sp.type);
-  for (const t of ['slime', 'flyer', 'hopper', 'turret', 'spiky']) assert.ok(types.has(t), t);
+  for (const t of ['slime', 'flyer', 'hopper', 'turret', 'spiky', 'ghost', 'cloud']) assert.ok(types.has(t), t);
 });
 
 test('escudinho bloqueia um golpe e recarrega', () => {
