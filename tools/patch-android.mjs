@@ -17,4 +17,20 @@ const styles = 'android/app/src/main/res/values/styles.xml';
 let s = readFileSync(styles, 'utf8');
 s = s.replace(/(<style name="AppTheme\.NoActionBar"[^>]*>)/, '$1\n        <item name="android:windowFullscreen">true</item>');
 writeFileSync(styles, s);
-console.log('Android ajustado: sensorLandscape + tela cheia');
+// Assinatura fixa: toda versão usa a mesma chave (signing/debug.keystore),
+// então o Android aceita instalar por cima e o save continua.
+const gradle = 'android/app/build.gradle';
+let g = readFileSync(gradle, 'utf8');
+if (!g.includes('signing/debug.keystore')) {
+  g = g.replace(/android\s*\{/, `android {
+    signingConfigs {
+        debug {
+            storeFile file('../../signing/debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }`);
+  writeFileSync(gradle, g);
+}
+console.log('Android ajustado: sensorLandscape + tela cheia + chave fixa');
