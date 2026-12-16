@@ -12,6 +12,7 @@ import { BackButton, panel } from '../ui/menu.js';
 import { SCN } from './registry.js';
 import { openTextBox, closeTextBox, textBoxOpen } from '../ui/textBox.js';
 import { save } from '../core/save.js';
+import { backupInfo, writeBackup, isNative } from '../core/backup.js';
 
 const TABS = ['ÁUDIO', 'CONTROLES', 'TELA', 'DADOS'];
 const BIND_ACTIONS = [
@@ -56,7 +57,8 @@ export class SettingsScene {
     ];
     if (this.tab === 3) return [
       { id: 'export', type: 'action', name: 'EXPORTAR PROGRESSO', value: () => 'GERAR CÓDIGO', act: () => this.exportSave() },
-      { id: 'import', type: 'action', name: 'IMPORTAR PROGRESSO', value: () => 'COLAR CÓDIGO', act: () => this.importSave() },
+      { id: 'import', type: 'action', name: 'IMPORTAR PROGRESSO', value: () => 'CÓDIGO OU ARQUIVO', act: () => this.importSave() },
+      ...(isNative() ? [{ id: 'backup', type: 'action', name: 'BACKUP AUTOMÁTICO', value: () => (backupInfo.error ? 'ERRO' : backupInfo.last ? 'ATIVO' : 'AGUARDANDO'), act: () => this.backupNow() }] : []),
     ];
     return [
       { id: 'land', type: 'choice', name: 'TELA DEITADA', value: () => (display.landscape ? 'SIM' : 'NÃO'), act: () => setLandscapeMode(!display.landscape) },
@@ -129,12 +131,23 @@ export class SettingsScene {
       ],
     });
   }
+  async backupNow() {
+    const ok = await writeBackup();
+    this.say(ok ? `BACKUP SALVO EM ${backupInfo.path.toUpperCase()}` : 'NÃO CONSEGUI SALVAR O BACKUP');
+  }
   importSave() {
     openTextBox({
       title: 'IMPORTAR PROGRESSO',
-      hint: 'Cole aqui o código exportado. Atenção: o progresso atual desta versão será substituído.',
+      hint: 'Cole o código exportado ou toque em ARQUIVO e escolha merni-save.txt (Documentos > MERNI). Atenção: o progresso atual será substituído.',
       buttons: [
         { label: 'COLAR', onClick: async ({ setText, msg }) => { try { setText(await navigator.clipboard.readText()); } catch { msg('Toque e segure na caixa para colar.'); } } },
+        { label: 'ARQUIVO', onClick: ({ setText, msg }) => {
+          // escolher o arquivo merni-save.txt (na pasta Documentos/MERNI do celular)
+          const inp = document.createElement('input');
+          inp.type = 'file'; inp.accept = '.txt,text/plain';
+          inp.onchange = async () => { const f = inp.files?.[0]; if (!f) return; setText(await f.text()); msg('Arquivo carregado. Agora toque em IMPORTAR.'); };
+          inp.click();
+        } },
         { label: 'IMPORTAR', onClick: ({ text, msg, close }) => {
           if (save.importCode(text)) { close(); this.say('PROGRESSO IMPORTADO!'); sfx('victory'); }
           else { msg('Código inválido. Confira se copiou ele inteiro.'); sfx('fail'); }

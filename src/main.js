@@ -21,6 +21,7 @@ import { audioUnlock } from './core/audio.js';
 import { SettingsScene } from './scenes/settings.js';
 import { BannerScene } from './scenes/banner.js';
 import { DevScene } from './scenes/dev.js';
+import { scheduleBackup, restoreIfFresh, writeBackup } from './core/backup.js';
 
 SCN.title = () => new TitleScene();
 SCN.mainMenu = () => new MainMenuScene();
@@ -35,6 +36,9 @@ SCN.dev = () => new DevScene();
 
 save.load();
 settings.load();
+// celular: cada salvamento também vai para Documentos/MERNI (sobrevive a desinstalar)
+save.onWrite = scheduleBackup;
+restoreIfFresh().then(ok => { if (ok) scenes.current?.enter?.(); }).finally(() => writeBackup());
 
 const app = document.getElementById('app');
 const { ctx } = createRenderer(app);

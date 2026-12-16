@@ -51,9 +51,11 @@ export const save = {
     if (DEV) devSetup(this.data);
     return this;
   },
+  onWrite: null,          // gancho: backup em arquivo (main.js liga no celular)
   write() {
     const s = storage();
     try { s?.setItem(KEY, JSON.stringify(this.data)); } catch { /* cheio ou bloqueado: segue sem salvar */ }
+    this.onWrite?.();
   },
   // junta um save (de arquivo, código ou versão antiga) com os campos novos do jogo
   applyRaw(raw) {

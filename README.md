@@ -127,3 +127,9 @@ Para criar um segmento novo, adicione uma entrada em `SEGMENTS` (`generator.js`)
 - **Casinha:** ficou com 3 cômodos: sala, banheiro (caixinha de areia que suja, banheira, pia) e o quarto do Banani, que abre quando ele vem. Cada cômodo tem papel de parede próprio, e dá para girar móveis.
 - **Cozinha:** virou minigame (cortar, mexer, esquentar). Fazer tudo perfeito rende porção dupla. São 9 receitas.
 - **Conteúdo:** +4 chefes (24 no total), +2 inimigos (fantasminha e nuvem chuvosa), +6 pelúcias, +8 itens temáticos e +9 móveis de banheiro e quarto.
+
+## Atualizar sem perder o progresso
+
+- **Chave fixa:** todos os APKs são assinados com `signing/debug.keystore`. Por isso uma versão nova instala **por cima** da antiga e o save continua.
+- **Backup automático (celular):** cada salvamento também grava um arquivo em `Documentos/MERNI/merni-save.txt`, que sobrevive a desinstalar. Quando o jogo é instalado do zero, ele procura esse arquivo e restaura sozinho.
+- **Manual:** em Configurações > Dados dá para exportar um código de texto e importar por código ou pelo arquivo. Isso também funciona entre o navegador e o celular.

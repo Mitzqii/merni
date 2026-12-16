@@ -14,6 +14,7 @@ import { SCN } from './registry.js';
 import { save } from '../core/save.js';
 import { playMusic, sfx } from '../core/audio.js';
 import { DEV } from '../config.js';
+import { backupInfo } from '../core/backup.js';
 
 function ground(ctx) {
   ctx.fillStyle = '#a8e6b0'; ctx.fillRect(0, 150, VIEW_W, 3);
@@ -60,6 +61,7 @@ export class TitleScene {
       drawText(ctx, lbl, VIEW_W / 2, 104, { align: 'center', color: '#ffffff' });
     }
     drawText(ctx, 'START', VIEW_W / 2, 90, { align: 'center', scale: 1, color: '#ffb3c7' });
+    if (backupInfo.restored && this.t < 600) drawText(ctx, 'PROGRESSO RESTAURADO DO BACKUP!', VIEW_W / 2, 122, { align: 'center', color: '#a8e6b0' });
     if (DEV) { ctx.fillStyle = '#2e8a4e'; ctx.fillRect(4, 4, 64, 13); drawText(ctx, 'VERSÃO DEV', 36, 8, { align: 'center', color: '#ffffff', shadow: null }); }
     if (this.showLand) {
       const b = LAND_BTN, on = display.landscape;
