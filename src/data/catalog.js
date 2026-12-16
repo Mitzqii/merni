@@ -13,11 +13,14 @@ export const FURNITURE = {
   lamp:       { name: 'LUMINÁRIA', layer: 'floor', w: 1, price: 25, use: 'lamp', cat: 'moveis', desc: 'LIGA E DESLIGA.' },
   tv:         { name: 'TELEVISÃO', layer: 'floor', w: 2, price: 75, use: 'tv', cat: 'moveis', desc: 'DESENHOS DE PEIXINHO.' },
   beanbag:    { name: 'PUFF', layer: 'floor', w: 2, price: 40, use: 'sit', cat: 'moveis', desc: 'AFUNDA QUE É UMA DELÍCIA.' },
+  nightstand: { name: 'CRIADO-MUDO', layer: 'floor', w: 1, price: 25, use: 'look', cat: 'moveis', desc: 'PARA O COPO DE LEITE.' },
+  desk:       { name: 'ESCRIVANINHA', layer: 'floor', w: 2, price: 45, use: 'desk', cat: 'moveis', desc: 'CANTINHO DE ESTUDOS.' },
   catTree:    { name: 'ARRANHADOR', layer: 'floor', w: 2, price: 55, use: 'play', cat: 'moveis', desc: 'BRINCADEIRA GARANTIDA.' },
   // ---- decoração
   ball:       { name: 'BOLINHA', layer: 'floor', w: 1, price: 10, use: 'play', cat: 'decor', desc: 'ROLA QUE É UMA BELEZA.' },
   rugPink:    { name: 'TAPETE ROSA', layer: 'rug', w: 4, price: 25, use: null, cat: 'decor', desc: 'MACIO NAS PATINHAS.' },
   rugMint:    { name: 'TAPETE MENTA', layer: 'rug', w: 3, price: 25, use: null, cat: 'decor', desc: 'FRESQUINHO.' },
+  curtains:   { name: 'CORTININHA', layer: 'wall', w: 2, price: 30, use: 'window', cat: 'decor', desc: 'JANELA COM CORTINA DE BOLINHA.' },
   window:     { name: 'JANELA', layer: 'wall', w: 2, price: 40, use: 'window', cat: 'decor', desc: 'VISTA PARA O CÉU.' },
   frameHeart: { name: 'QUADRO CORAÇÃO', layer: 'wall', w: 1, price: 15, use: 'look', cat: 'decor', desc: 'ROMÂNTICO.' },
   frameFish:  { name: 'QUADRO PEIXE', layer: 'wall', w: 1, price: 15, use: 'look', cat: 'decor', desc: 'DÁ ATÉ FOME.' },
@@ -31,6 +34,13 @@ export const FURNITURE = {
   fishbowl:   { name: 'PEIXINHO', layer: 'floor', w: 1, price: 50, use: 'pet', cat: 'vida', desc: 'COME RAÇÃO DE PEIXE.' },
   hamster:    { name: 'HAMSTER', layer: 'floor', w: 2, price: 90, use: 'pet', cat: 'vida', desc: 'CORRE NA RODINHA.' },
   aquarium:   { name: 'AQUÁRIO', layer: 'floor', w: 2, price: 120, use: 'pet', cat: 'vida', desc: 'VÁRIOS PEIXINHOS.' },
+  // ---- banheiro
+  litterBox:  { name: 'CAIXINHA DE AREIA', layer: 'floor', w: 2, price: 30, use: 'litter', cat: 'banho', desc: 'PRECISA LIMPAR DE VEZ EM QUANDO.' },
+  bathtub:    { name: 'BANHEIRA', layer: 'floor', w: 3, price: 70, use: 'bath', cat: 'banho', desc: 'BANHO DE ESPUMA (ELES ADORAM?).' },
+  sink:       { name: 'PIA', layer: 'floor', w: 1, price: 35, use: 'wash', cat: 'banho', desc: 'LAVAR AS PATINHAS.' },
+  towel:      { name: 'TOALHINHA', layer: 'wall', w: 1, price: 12, use: 'look', cat: 'banho', desc: 'FOFINHA E CHEIROSA.' },
+  duck:       { name: 'PATINHO', layer: 'floor', w: 1, price: 10, use: 'play', cat: 'banho', desc: 'QUÉ QUÉ.' },
+  bathRug:    { name: 'TAPETINHO', layer: 'rug', w: 2, price: 15, use: null, cat: 'banho', desc: 'NÃO ESCORREGA.' },
   plantSmall: { name: 'BROTINHO', layer: 'floor', w: 1, price: 15, use: 'plant', cat: 'vida', desc: 'CRESCE SE FOR REGADO.' },
   plantTall:  { name: 'PLANTA ALTA', layer: 'floor', w: 1, price: 30, use: 'plant', cat: 'vida', desc: 'CRESCE SE FOR REGADA.' },
   plantHang:  { name: 'SAMAMBAIA', layer: 'wall', w: 1, price: 25, use: 'plant', cat: 'vida', desc: 'PENDURADA NA PAREDE.' },
@@ -43,6 +53,8 @@ export const WALLPAPERS = {
   flowers: { name: 'FLORZINHAS', price: 45 },
   stars:   { name: 'ESTRELINHAS', price: 45 },
   checks:  { name: 'XADREZ', price: 40 },
+  tiles:   { name: 'AZULEJO', price: 30 },
+  bananas: { name: 'BANANINHAS', price: 0, hidden: true },
 };
 
 export const INGREDIENTS = {
@@ -52,6 +64,7 @@ export const INGREDIENTS = {
   milk:       { name: 'LEITE', price: 5 },
   fish:       { name: 'PEIXE', price: 8 },
   strawberry: { name: 'MORANGO', price: 7 },
+  banana:     { name: 'BANANA', price: 5 },
   flour:      { name: 'FARINHA', price: 4 },
 };
 
@@ -64,15 +77,21 @@ export const FOODS = {
   grilled:  { name: 'PEIXE GRELHADO', heal: 2 },
   sushi:    { name: 'SUSHI', heal: 3 },
   cake:     { name: 'BOLO DE MORANGO', heal: 3 },
+  smoothie: { name: 'VITAMINA', heal: 1 },
+  pancake:  { name: 'PANQUECA', heal: 2 },
+  split:    { name: 'BANANA SPLIT', heal: 3 },
 };
 
 export const RECIPES = [
-  { food: 'onigiri', needs: { rice: 1, seaweed: 1 } },
-  { food: 'porridge', needs: { rice: 1, milk: 1 } },
-  { food: 'omelet', needs: { egg: 2, milk: 1 } },
-  { food: 'grilled', needs: { fish: 1, rice: 1 } },
-  { food: 'sushi', needs: { rice: 1, fish: 1, seaweed: 1 } },
-  { food: 'cake', needs: { flour: 1, egg: 1, strawberry: 2 } },
+  { food: 'onigiri', needs: { rice: 1, seaweed: 1 }, steps: ['cut', 'mash'] },
+  { food: 'porridge', needs: { rice: 1, milk: 1 }, steps: ['mash', 'heat'] },
+  { food: 'smoothie', needs: { strawberry: 1, milk: 1 }, steps: ['cut', 'mash'] },
+  { food: 'omelet', needs: { egg: 2, milk: 1 }, steps: ['mash', 'heat'] },
+  { food: 'grilled', needs: { fish: 1, rice: 1 }, steps: ['cut', 'heat'] },
+  { food: 'pancake', needs: { flour: 1, egg: 1, milk: 1 }, steps: ['mash', 'heat', 'cut'] },
+  { food: 'sushi', needs: { rice: 1, fish: 1, seaweed: 1 }, steps: ['cut', 'cut', 'mash'] },
+  { food: 'cake', needs: { flour: 1, egg: 1, strawberry: 2 }, steps: ['mash', 'heat', 'cut'] },
+  { food: 'split', needs: { banana: 1, milk: 1, strawberry: 1 }, steps: ['cut', 'mash', 'cut'] },
 ];
 
 // lanches prontos à venda (mais caros que cozinhar)
@@ -87,7 +106,8 @@ export const SHOP_TABS = [
   { id: 'decor', name: 'DECOR' },
   { id: 'papel', name: 'PAPEL' },
   { id: 'vida', name: 'PETS' },
-  { id: 'cozinha', name: 'COZINHA' },
+  { id: 'cozinha', name: 'COMIDA' },
+  { id: 'banho', name: 'BANHO' },
 ];
 
 // Tempo real (ms): quando plantas ficam com sede e pets com fome
@@ -97,12 +117,18 @@ export const HOUSE_TIMERS = {
   petHungry: 12 * 3600e3,
 };
 
-export const HOUSE_CELLS = 24;   // largura da casa em células de 16 px
+export const HOUSE_CELLS = 49;   // largura da casa em células de 16 px (3 cômodos)
+// Cômodos: células de "from" a "to" podem receber móveis; entre eles há uma parede com passagem.
+export const ROOMS = [
+  { id: 'sala', name: 'SALA', from: 2, to: 23 },
+  { id: 'banho', name: 'BANHEIRO', from: 25, to: 33 },
+  { id: 'quarto', name: 'QUARTO DO BANANI', from: 35, to: 48, needs: 'banani' },
+];
 
 // Casa inicial de quem começa o jogo
 export const STARTER_HOUSE = {
   wallpaper: 'plain',
-  wallpapers: ['plain'],
+  wallpapers: ['plain', 'tiles'],
   items: [
     { uid: 1, id: 'rugPink', x: 9 },
     { uid: 2, id: 'bed', x: 3 },
@@ -118,5 +144,8 @@ export const STARTER_HOUSE = {
   pets: {},           // uid -> { fed }
   petFood: 5,
   lampsOff: [],
+  litter: 0,          // usos da caixinha desde a última limpeza
+  wallpaperBy: { banho: 'tiles', quarto: 'bananas' },
+  setup: {},          // cômodos já mobiliados pela primeira vez
 };
 export const STARTER_PANTRY = { ingredients: { rice: 2, seaweed: 2 }, foods: {} };

@@ -17,7 +17,7 @@ import { playMusic, sfx } from '../core/audio.js';
 
 function tabEntries(tab) {
   switch (tab) {
-    case 'moveis': case 'decor':
+    case 'moveis': case 'decor': case 'banho':
       return Object.entries(FURNITURE).filter(([, d]) => d.cat === tab).map(([id, d]) => ({ kind: 'furniture', id, name: d.name, desc: d.desc }));
     case 'vida':
       return [
@@ -25,7 +25,7 @@ function tabEntries(tab) {
         ...Object.entries(SUPPLIES).map(([id, d]) => ({ kind: 'supply', id, name: d.name, desc: d.desc })),
       ];
     case 'papel':
-      return Object.entries(WALLPAPERS).filter(([, d]) => d.price > 0).map(([id, d]) => ({ kind: 'wallpaper', id, name: d.name, desc: 'TROQUE NA CASINHA.' }));
+      return Object.entries(WALLPAPERS).filter(([, d]) => d.price > 0 && !d.hidden).map(([id, d]) => ({ kind: 'wallpaper', id, name: d.name, desc: 'TROQUE NA CASINHA.' }));
     case 'cozinha':
       return [
         ...Object.entries(INGREDIENTS).map(([id, d]) => ({ kind: 'ingredient', id, name: d.name, desc: 'INGREDIENTE PARA RECEITAS.' })),
@@ -51,7 +51,7 @@ export class MarketScene {
       { label: 'VOLTAR', id: 'back' },
     ], { x: 66, y: 32, spacing: 14, minW: 104, instant: true, sel, maxVisible: 8 });
   }
-  tabX(i) { return 58 + i * 52; }
+  tabX(i) { return 50 + i * 45; }
   update() {
     this.t++;
     if (this.msgT > 0) this.msgT--;
@@ -62,7 +62,7 @@ export class MarketScene {
     }
     if (input.tap && input.tap.y < 22) {               // toque nas abas
       const tap = input.consumeTap();
-      const i = SHOP_TABS.findIndex((_, k) => tap.x >= this.tabX(k) && tap.x < this.tabX(k) + 50);
+      const i = SHOP_TABS.findIndex((_, k) => tap.x >= this.tabX(k) && tap.x < this.tabX(k) + 43);
       if (i >= 0) { this.tab = i; this.build(); }
       return;
     }
@@ -82,8 +82,8 @@ export class MarketScene {
     ctx.fillStyle = 'rgba(42,33,64,0.35)'; ctx.fillRect(0, 0, VIEW_W, 180);
     SHOP_TABS.forEach((tb, i) => {
       const on = i === this.tab, x = this.tabX(i);
-      ctx.fillStyle = on ? '#ffb3c7' : '#4a3f6b'; ctx.fillRect(x, 6, 50, 13);
-      drawText(ctx, tb.name, x + 25, 10, { align: 'center', color: on ? '#2a2140' : '#d6cdee', shadow: on ? null : '#2a2140' });
+      ctx.fillStyle = on ? '#ffb3c7' : '#4a3f6b'; ctx.fillRect(x, 6, 43, 13);
+      drawText(ctx, tb.name, x + 21, 10, { align: 'center', color: on ? '#2a2140' : '#d6cdee', shadow: on ? null : '#2a2140' });
     });
     this.back.draw(ctx);
     this.menu.draw(ctx);

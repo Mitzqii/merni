@@ -76,6 +76,27 @@ function furniture() {
     a.rect(4, 18, 26, 3, '#ffe0a8'); a.rect(7, 13, 1, 5, '#7fcf9a'); a.rect(25, 11, 1, 7, '#7fcf9a');
     a.rect(f ? 10 : 14, 10, 4, 2, '#ff9f5e'); a.rect(f ? 20 : 17, 14, 3, 2, '#ffe28a'); a.px(f ? 24 : 26, 8, '#ffffff');
   }));
+  // ---- banheiro e quarto
+  F.litterBox = [0, 1].map(dirty => makeSprite(34, 14, a => {
+    a.rect(2, 4, 30, 9, '#9fd0ff'); a.rect(1, 3, 32, 2, '#c6e6ff'); a.rect(4, 5, 26, 3, '#f0d9a8');
+    if (dirty) { a.px(10, 5, '#8a5a2a'); a.px(18, 6, '#8a5a2a'); a.px(24, 5, '#8a5a2a'); }
+  }));
+  F.bathtub = makeSprite(50, 26, a => {
+    a.rect(2, 8, 46, 12, '#ffffff'); a.rect(1, 7, 48, 2, '#e6f4ff'); a.rect(4, 9, 42, 4, '#9fd0ff');
+    for (const x of [8, 15, 22, 29, 36]) a.ellipse(x, 8, 3, 2.5, '#ffffff');
+    a.rect(5, 20, 3, 4, '#ffd75e'); a.rect(42, 20, 3, 4, '#ffd75e'); a.rect(44, 1, 2, 7, '#c6cfe0'); a.rect(40, 1, 5, 2, '#c6cfe0');
+  });
+  F.sink = makeSprite(18, 30, a => { a.rect(3, 10, 12, 4, '#ffffff'); a.rect(7, 14, 4, 14, '#ffffff'); a.rect(8, 5, 2, 5, '#c6cfe0'); a.rect(8, 5, 4, 1, '#c6cfe0'); a.rect(4, 11, 10, 1, '#9fd0ff'); });
+  F.towel = makeSprite(18, 20, a => { a.rect(2, 2, 14, 2, '#c99c72'); a.rect(4, 4, 10, 14, '#ff9fb8'); a.rect(4, 14, 10, 2, '#ffffff'); });
+  F.duck = makeSprite(14, 12, a => { a.ellipse(6, 8, 5, 3, '#ffe28a'); a.ellipse(9, 4, 2.5, 2.5, '#ffe28a'); a.rect(11, 4, 2, 1, '#ff9f5e'); a.px(9, 3, OUTLINE); });
+  F.bathRug = makeSprite(34, 6, a => { a.rect(1, 1, 32, 4, '#a8e6b0'); for (let x = 2; x < 33; x += 3) a.px(x, 5, '#a8e6b0'); });
+  F.nightstand = makeSprite(18, 20, a => { a.rect(2, 6, 14, 12, WOOD); a.rect(4, 9, 10, 3, WOOD_L); a.px(8, 10, '#ffe28a'); a.rect(6, 2, 4, 4, '#ffffff'); });
+  F.desk = makeSprite(34, 24, a => { a.rect(1, 8, 32, 3, WOOD_L); a.rect(3, 11, 2, 12, WOOD_D); a.rect(25, 11, 6, 12, WOOD); a.rect(4, 4, 7, 4, '#ffffff'); a.rect(20, 2, 2, 6, '#9d8cff'); a.rect(17, 1, 7, 2, '#9d8cff'); });
+  F.curtains = makeSprite(34, 30, a => {
+    a.rect(3, 3, 28, 22, '#b8d8ff'); a.rect(1, 1, 32, 2, WOOD);
+    a.rect(1, 3, 8, 25, '#ff9fb8'); a.rect(25, 3, 8, 25, '#ff9fb8'); for (let y = 5; y < 27; y += 5) { a.px(4, y, '#ffffff'); a.px(28, y + 2, '#ffffff'); }
+  });
+
   // ---- pelúcias e coleção do Banani (prêmios do banner)
   const face = (a, x, y) => { a.px(x, y, OUTLINE); a.px(x + 4, y, OUTLINE); a.px(x + 2, y + 1, '#ff9fb8'); };
   F.plushFish = makeSprite(18, 18, a => { a.ellipse(8, 11, 6, 4.5, '#9fd0ff'); a.rect(13, 8, 3, 7, '#7fb8ff'); face(a, 5, 10); });
@@ -180,6 +201,8 @@ function wallpapers() {
     flowers: pat('#fff1dc', a => { for (const [x, y] of [[4, 4], [12, 12]]) { a.px(x, y - 1, '#ff9fb8'); a.px(x - 1, y, '#ff9fb8'); a.px(x + 1, y, '#ff9fb8'); a.px(x, y + 1, '#ff9fb8'); a.px(x, y, '#ffe28a'); } }),
     stars: pat('#cfd9f7', a => { for (const [x, y] of [[4, 3], [12, 11]]) { a.px(x, y - 1, '#fff6d6'); a.rect(x - 1, y, 3, 1, '#fff6d6'); a.px(x, y + 1, '#fff6d6'); } }),
     checks: pat('#ffe9d6', a => { a.rect(0, 0, 8, 8, '#ffd9bd'); a.rect(8, 8, 8, 8, '#ffd9bd'); }),
+    tiles: pat('#d8ecff', a => { a.rect(0, 0, 16, 1, '#b8d0ec'); a.rect(0, 0, 1, 16, '#b8d0ec'); a.rect(0, 8, 16, 1, '#b8d0ec'); a.rect(8, 0, 1, 16, '#b8d0ec'); a.px(4, 4, '#ffffff'); }),
+    bananas: pat('#fff6cc', a => { for (const [x, y] of [[3, 4], [11, 12]]) { a.rect(x, y, 4, 1, '#ffd84a'); a.px(x - 1, y - 1, '#ffd84a'); a.px(x + 4, y - 1, '#8a5a2a'); } }),
   };
 }
 
@@ -192,6 +215,9 @@ function foodIcons() {
     omelet: ic(a => { a.rect(2, 5, 8, 4, '#ffe28a'); a.rect(3, 4, 6, 1, '#ffe28a'); a.rect(4, 6, 3, 1, '#ff7a8a'); }),
     grilled: ic(a => { a.rect(2, 5, 6, 3, '#f0a07e'); a.rect(8, 4, 2, 5, '#f0a07e'); a.px(3, 5, OUTLINE); a.rect(4, 6, 3, 1, '#c97a5a'); }),
     sushi: ic(a => { a.rect(2, 6, 8, 3, '#ffffff'); a.rect(2, 4, 8, 2, '#ff9f5e'); a.rect(5, 4, 1, 5, '#3a5a4a'); }),
+    smoothie: ic(a => { a.rect(3, 3, 6, 8, '#ff9fb8'); a.rect(3, 3, 6, 2, '#ffffff'); a.rect(7, 0, 1, 4, '#7fcf9a'); }),
+    pancake: ic(a => { a.rect(2, 7, 8, 2, '#e8c29a'); a.rect(2, 5, 8, 2, '#f0d09a'); a.rect(4, 3, 4, 2, '#ffe28a'); a.px(5, 2, '#a0602a'); }),
+    split: ic(a => { a.rect(1, 7, 10, 3, '#ffd84a'); a.ellipse(4, 6, 2, 2, '#ff9fb8'); a.ellipse(8, 6, 2, 2, '#fff6fb'); a.px(6, 3, '#ff7a8a'); }),
     cake: ic(a => { a.rect(2, 5, 8, 5, '#fff6fb'); a.rect(2, 7, 8, 1, '#ffb3c7'); a.rect(5, 2, 2, 3, '#ff7a8a'); }),
   };
 }
@@ -205,6 +231,7 @@ function ingredientIcons() {
     fish: ic(a => { a.rect(2, 5, 6, 3, '#9fd0ff'); a.rect(8, 4, 2, 5, '#9fd0ff'); a.px(3, 5, OUTLINE); }),
     strawberry: ic(a => { a.ellipse(6, 7, 3.5, 3.5, '#ff7a8a'); a.rect(4, 2, 4, 2, '#7fcf9a'); a.px(5, 7, '#ffe28a'); a.px(7, 8, '#ffe28a'); }),
     flour: ic(a => { a.rect(3, 3, 6, 8, '#f4eeff'); a.rect(4, 2, 4, 1, '#d6cdee'); a.rect(4, 6, 4, 2, '#e8c29a'); }),
+    banana: ic(a => { for (let i = 0; i < 7; i++) a.rect(2 + i, 8 - Math.round(Math.sin(i / 6 * Math.PI) * 3), 1, 3, '#ffd84a'); a.px(9, 4, '#8a5a2a'); }),
     fishFood: ic(a => { a.rect(3, 2, 6, 9, '#ffe28a'); a.rect(4, 5, 4, 2, '#ff9f5e'); }),
   };
 }

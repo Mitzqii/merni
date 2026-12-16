@@ -73,10 +73,12 @@ export function createRenderer(container) {
       ? { x: (e.clientY - r.top) * VIEW_W / r.height, y: (r.right - e.clientX) * VIEW_H / r.width }
       : { x: (e.clientX - r.left) * VIEW_W / r.width, y: (e.clientY - r.top) * VIEW_H / r.height };
     if (e.pointerType === 'touch') input.setDevice('touch');
+    input.pointerHeld = true;
     // botões que precisam agir dentro do próprio toque (ex.: tela cheia)
     if (input.immediateTap?.(tap.x, tap.y)) return;
     input.tap = tap;
   });
 
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { input.pointerHeld = false; });
   return { canvas, ctx };
 }

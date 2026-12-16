@@ -7,10 +7,10 @@ export const FLOOR_Y = 150;          // linha dos pés no chão
 export const WALL_BASE = 112;        // base dos itens de parede
 
 // altura (px acima do chão) onde o gatinho fica quando sobe no móvel
-export const PERCH = { bed: 11, sofa: 9, chair: 9, catTree: 39, beanbag: 6 };
+export const PERCH = { bed: 11, sofa: 9, chair: 9, catTree: 39, beanbag: 6, bananaBed: 11, bananaPuff: 6, bathtub: 6 };
 
 const ACTIVITIES = [
-  ['wander', 4], ['sleep', 2], ['sit', 2], ['play', 2], ['look', 3], ['visit', 2], ['groom', 1],
+  ['wander', 4], ['sleep', 2], ['sit', 2], ['play', 2], ['look', 3], ['visit', 2], ['groom', 1], ['litter', 1], ['bath', 1],
 ];
 
 export class HouseCat {
@@ -20,7 +20,7 @@ export class HouseCat {
     this.perch = 0;                        // altura extra (em cima do móvel)
   }
   say(emote, frames = 90) { this.emote = emote; this.emoteT = frames; }
-  get busy() { return ['sleep', 'sit', 'play', 'happy', 'cook'].includes(this.act.kind); }
+  get busy() { return ['sleep', 'sit', 'play', 'happy', 'cook', 'bath', 'litter'].includes(this.act.kind); }
 
   // começa uma atividade parada (dormir, sentar...) em cima de um item opcional
   startActivity(kind, item = null, frames = 300) {
@@ -29,6 +29,8 @@ export class HouseCat {
     if (item) this.x = item.x * CELL + FURNITURE[item.id].w * CELL / 2;
     if (kind === 'sleep') this.say('zz', frames);
     if (kind === 'play') this.say('star', 80);
+    if (kind === 'bath') this.say('note', frames);
+    if (kind === 'litter') { this.onLitter?.(); this.say('drop', 60); }
   }
   stopActivity() { this.act = { kind: 'idle', t: 0 }; this.perch = 0; }
 
@@ -37,7 +39,7 @@ export class HouseCat {
     this.vy += 0.25;
     this.y += this.vy;
     if (this.y >= ground) { this.y = ground; this.vy = 0; }
-    this.x = Math.max(30, Math.min(ROOM_W - 10, this.x));
+    this.x = Math.max(30, Math.min(this.maxX ?? ROOM_W - 10, this.x));
   }
   get onFloor() { return this.y >= FLOOR_Y - this.perch - 0.01; }
 
@@ -87,7 +89,7 @@ export class HouseCat {
       const list = items.filter(it => uses.includes(FURNITURE[it.id].use) && FURNITURE[it.id].layer !== 'rug');
       return list.length ? list[Math.floor(rng() * list.length)] : null;
     };
-    const go = (tx, then) => { this.act = { kind: 'walk', tx: Math.max(30, Math.min(ROOM_W - 10, tx)), then }; };
+    const go = (tx, then) => { this.act = { kind: 'walk', tx: Math.max(30, Math.min(this.maxX ?? ROOM_W - 10, tx)), then }; };
     const center = it => it.x * CELL + FURNITURE[it.id].w * CELL / 2;
     const t = 180 + Math.floor(rng() * 300);
     switch (kind) {
@@ -100,7 +102,9 @@ export class HouseCat {
         break;
       }
       case 'groom': this.act = { kind: 'groom', t: 120 }; break;
-      default: go(40 + rng() * (ROOM_W - 60), { kind: 'idle', t: 60 + Math.floor(rng() * 120) });
+      case 'litter': { const lb = find(['litter']); if (lb) go(center(lb), { kind: 'litter', item: null, t: 120 }); else this.act = { kind: 'idle', t: 60 }; break; }
+      case 'bath': { const bt = find(['bath']); if (bt) go(center(bt), { kind: 'bath', item: bt, t: 220 }); else this.act = { kind: 'idle', t: 60 }; break; }
+      default: go(40 + rng() * ((this.maxX ?? ROOM_W - 10) - 50), { kind: 'idle', t: 60 + Math.floor(rng() * 120) });
     }
     if (this.act.kind === 'walk' && this.act.then.kind === 'look') this.act.then.item = this.act.then.lookAt;
     if (other && rng() < 0.15) go(other.x + (rng() < 0.5 ? -16 : 16), { kind: 'look', item: null, t: 90 });
@@ -121,6 +125,8 @@ export class HouseCat {
         return this.onFloor ? 'happy' : 'jump';
       }
       case 'look': return 'sit';
+      case 'bath': return (this.anim >> 4) & 1 ? 'happy' : 'sit';
+      case 'litter': return 'sit';
       default: return (this.anim >> 5) & 1 ? 'idle1' : 'idle0';
     }
   }
