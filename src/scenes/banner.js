@@ -15,6 +15,7 @@ import { SPELL_BY_ID } from '../entities/equipment.js';
 import { pullMany, featuredChance, untilGuaranteed } from '../gacha/gacha.js';
 import { previewSprite } from './house.js';
 import { SCN } from './registry.js';
+import { DEV } from '../config.js';
 
 const COLORS = { blue: ['#9fd0ff', '#4a6fd6'], purple: ['#d9a8ff', '#7a3fb8'], gold: ['#ffd75e', '#b8860b'] };
 const RANK = { blue: 0, purple: 1, gold: 2 };
@@ -152,7 +153,7 @@ export class BannerScene {
       drawText(ctx, BANNER.title, 232, 8, { align: 'center', scale: 2, color: '#ffd75e', shadow: '#7a3fb8' });
       panel(ctx, 160, 28, 146, 78);
       ctx.drawImage(S.spellOrb[(this.t >> 4) & 1], 168, 34);
-      drawText(ctx, `GIROS: ${g.spins}`, 186, 38, { color: '#fff6d6' });
+      drawText(ctx, DEV ? 'GIROS: INFINITOS (DEV)' : `GIROS: ${g.spins}`, 186, 38, { color: DEV ? '#7fcf9a' : '#fff6d6' });
       if (save.hasChar('banani')) {
         drawText(ctx, 'VOCÊ JÁ TEM O BANANI!', 233, 56, { align: 'center', color: '#a8e6b0' });
         drawText(ctx, `REPETIDO = ${BANNER.dupeCoins} MOEDAS`, 233, 66, { align: 'center', color: '#d6cdee' });

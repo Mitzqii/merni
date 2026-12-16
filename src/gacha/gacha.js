@@ -1,5 +1,6 @@
 // Regras do banner: chance, pity e entrega dos prêmios. Sem DOM: testável no Node.
-import { save } from '../core/save.js';
+import { save, DEV_SPINS } from '../core/save.js';
+import { DEV } from '../config.js';
 import { BANNER, PRIZE_TABLE, RARITY, PLUSH_IDS, THEMED_IDS, COMMON_IDS } from '../data/banner.js';
 import { randomLockedSpell } from '../entities/equipment.js';
 
@@ -49,6 +50,7 @@ export function pullOnce(rng = Math.random) {
   }
   res.rarity = RARITY[res.kind];
   g.got[res.kind] = (g.got[res.kind] || 0) + 1;
+  if (DEV) g.spins = DEV_SPINS;    // versão de teste: giros nunca acabam
   save.write();
   return res;
 }

@@ -20,6 +20,7 @@ import { settings } from './core/settings.js';
 import { audioUnlock } from './core/audio.js';
 import { SettingsScene } from './scenes/settings.js';
 import { BannerScene } from './scenes/banner.js';
+import { DevScene } from './scenes/dev.js';
 
 SCN.title = () => new TitleScene();
 SCN.mainMenu = () => new MainMenuScene();
@@ -30,6 +31,7 @@ SCN.house = id => new HouseScene(id);
 SCN.market = () => new MarketScene();
 SCN.settings = () => new SettingsScene();
 SCN.banner = () => new BannerScene();
+SCN.dev = () => new DevScene();
 
 save.load();
 settings.load();

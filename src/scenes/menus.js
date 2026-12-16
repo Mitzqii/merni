@@ -13,6 +13,7 @@ import { CHARACTERS } from '../entities/characters.js';
 import { SCN } from './registry.js';
 import { save } from '../core/save.js';
 import { playMusic, sfx } from '../core/audio.js';
+import { DEV } from '../config.js';
 
 function ground(ctx) {
   ctx.fillStyle = '#a8e6b0'; ctx.fillRect(0, 150, VIEW_W, 3);
@@ -53,11 +54,13 @@ export class TitleScene {
     const walk = 'walk' + ((this.t >> 3) & 3);
     drawSprite(ctx, S.mage[walk], 140, 151, 1, false, CAT_AX);
     drawSprite(ctx, S.brawler[walk], 170, 151, -1, false, CAT_AX);
+    if (save.hasChar('banani')) drawSprite(ctx, S.banani[walk], 200, 151, -1, false, CAT_AX);
     if ((this.t >> 5) & 1) {
       const lbl = input.device === 'touch' ? 'TOQUE PARA COMEÇAR' : `PRESSIONE ${input.label('confirm')}`;
       drawText(ctx, lbl, VIEW_W / 2, 104, { align: 'center', color: '#ffffff' });
     }
     drawText(ctx, 'START', VIEW_W / 2, 90, { align: 'center', scale: 1, color: '#ffb3c7' });
+    if (DEV) { ctx.fillStyle = '#2e8a4e'; ctx.fillRect(4, 4, 64, 13); drawText(ctx, 'VERSÃO DEV', 36, 8, { align: 'center', color: '#ffffff', shadow: null }); }
     if (this.showLand) {
       const b = LAND_BTN, on = display.landscape;
       ctx.fillStyle = '#2a2140'; ctx.fillRect(b.x, b.y, b.w, b.h);
@@ -81,7 +84,8 @@ export class MainMenuScene {
       { label: 'CASINHA', go: () => SCN.select('house') },
       { label: 'MERCADO', go: () => SCN.market() },
       { label: 'CONFIGURAÇÕES', go: () => SCN.settings() },
-    ], { x: VIEW_W / 2, y: 48, spacing: 15, minW: 120 });
+      ...(DEV ? [{ label: 'PAINEL DEV', go: () => SCN.dev() }] : []),
+    ], { x: VIEW_W / 2, y: DEV ? 42 : 48, spacing: DEV ? 14 : 15, minW: 120 });
   }
   enter() { setTouchGameplay(false); this.back = new BackButton(); playMusic('title'); }
   update() {

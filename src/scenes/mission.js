@@ -17,6 +17,8 @@ import { randomSeed } from '../world/rng.js';
 import { CHARACTERS } from '../entities/characters.js';
 import { SCN } from './registry.js';
 import { playMusic, sfx } from '../core/audio.js';
+import { DEV } from '../config.js';
+import { devFlags } from './dev.js';
 
 export class MissionScene {
   constructor(charId, seed = randomSeed()) {
@@ -27,6 +29,10 @@ export class MissionScene {
     this.mods = buildMods(save.data.equipped);
     this.world = new World(this.level, CHARACTERS[charId], this.mods);
     save.data.stats.runs++; save.write();
+    if (DEV && devFlags.startAtBoss) {   // teste: começa na porta da arena
+      const p = this.world.player;
+      p.x = (this.level.arena.left - 4) * TILE; p.y = 12 * TILE - p.h - 20;
+    }
     this.levelImg = renderLevel(this.world.map, this.theme);   // pré-renderizado antes do portão fechar
     this.state = 'play';        // play | paused | confirm | defeat | victory
     this.menu = null;

@@ -51,15 +51,41 @@ jobs:
       - name: Renomear APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk MERNI.apk
 
+      # ---- versão de teste (DEV): app separado, instala ao lado do normal
+      - name: Montar versão DEV
+        run: |
+          npm run build:dev
+          node -e "const f='capacitor.config.json';const c=require('./'+f);c.appId='com.mitzqii.merni.dev';c.appName='MERNI DEV';c.webDir='dist-dev';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          rm -rf android
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#a8e6b0' --splashBackgroundColor '#1d1630' || echo "ícones padrão"
+          node tools/patch-android.mjs
+          npx cap sync android
+
+      - name: Compilar APK DEV
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renomear APK DEV
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk MERNI-DEV.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: MERNI-apk
-          path: MERNI.apk
+          path: |
+            MERNI.apk
+            MERNI-DEV.apk
 
       - name: Publicar como Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: MERNI (build ${{ github.run_number }})
-          body: APK para instalar no Android. Baixe o MERNI.apk abaixo.
-          files: MERNI.apk
+          body: |
+            MERNI.apk = jogo normal.
+            MERNI-DEV.apk = versão de teste (giros infinitos, Banani liberado, painel DEV). Instala ao lado do normal, com save separado.
+          files: |
+            MERNI.apk
+            MERNI-DEV.apk

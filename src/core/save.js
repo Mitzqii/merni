@@ -1,7 +1,9 @@
 // Progresso permanente, salvo localmente. Funciona também sem localStorage (Node/testes).
 import { STARTER_HOUSE, STARTER_PANTRY } from '../data/catalog.js';
+import { DEV } from '../config.js';
 
-const KEY = 'merni.save.v1';
+// a versão de teste usa um save separado: nunca mexe no progresso de verdade
+const KEY = DEV ? 'merni.dev.save.v1' : 'merni.save.v1';
 
 const fresh = () => ({
   version: 1,
@@ -19,6 +21,20 @@ const fresh = () => ({
   gacha: { spins: 0, pity: 0, pulls: 0, chars: [], got: {} },
 });
 
+// pacote de teste: muitas moedas, Banani e quarto liberados, todos os feitiços e ingredientes
+export const DEV_SPINS = 9999;
+function devSetup(d) {
+  if (!d.devInit) {
+    d.coins = Math.max(d.coins, 9999);
+    if (!d.gacha.chars.includes('banani')) d.gacha.chars.push('banani');
+    d.spells = ['dash', 'airDash', 'doubleJump', 'power', 'speed', 'magnet', 'shield', 'quickCharge', 'vitality'];
+    for (const ing of ['rice', 'seaweed', 'egg', 'milk', 'fish', 'strawberry', 'flour', 'banana']) d.ingredients[ing] = 30;
+    d.house.petFood = 99;
+    d.devInit = true;
+  }
+  d.gacha.spins = DEV_SPINS;       // giros infinitos
+}
+
 function storage() {
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
 }
@@ -35,13 +51,14 @@ export const save = {
         this.data = { ...f, ...raw, stats: { ...f.stats, ...raw.stats }, house: { ...f.house, ...raw.house }, gacha: { ...f.gacha, ...raw.gacha } };
       }
     } catch { this.data = fresh(); }
+    if (DEV) devSetup(this.data);
     return this;
   },
   write() {
     const s = storage();
     try { s?.setItem(KEY, JSON.stringify(this.data)); } catch { /* cheio ou bloqueado: segue sem salvar */ }
   },
-  reset() { this.data = fresh(); this.write(); },
+  reset() { this.data = fresh(); if (DEV) devSetup(this.data); this.write(); },
 
   addCoins(n) { this.data.coins += n; this.write(); },
   spend(n) { if (this.data.coins < n) return false; this.data.coins -= n; this.write(); return true; },

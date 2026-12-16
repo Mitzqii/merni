@@ -1,4 +1,8 @@
 // Constantes globais. Tudo que é "número mágico" de gameplay mora aqui.
+// Versão de teste (build com --dev). Nos testes do Node e na versão normal é false.
+/* global __DEV__ */
+export const DEV = typeof __DEV__ !== 'undefined' && __DEV__ === true;
+
 export const GAME_TITLE = 'MERNI';
 export const GAME_SUBTITLE = '(THE GAME)';
 
