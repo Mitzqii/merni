@@ -1,6 +1,6 @@
 // Definição dos dois gatinhos. Cada um é um "plugin" de combate para o Player.
 // Etapa 2 adiciona aqui: habilidade secundária e ataque carregado.
-import { overlap } from '../world/physics.js';
+import { overlap, moveBody } from '../world/physics.js';
 import { Projectile } from './projectile.js';
 import { S } from '../gfx/sprites.js';
 import { drawSprite } from '../gfx/pixel.js';
@@ -112,3 +112,97 @@ export const BRAWLER = {
 };
 
 export const CHARACTERS = { mage: MAGE, brawler: BRAWLER };
+
+// ------------------------------------------------------------------
+// BANANI: gatinho amarelo de óculos verdes e gravata.
+// Golpes físicos de alcance maior; magia = investida reta invulnerável (4 de dano);
+// carregado = 4 investidas indo e voltando.
+// ------------------------------------------------------------------
+const BCOMBO = [
+  null,
+  { dur: 13, on: [3, 7], dmg: 1, kx: 1.8, ky: -1.4, reach: 30, pose: 'shoot' },
+  { dur: 17, on: [4, 10], dmg: 1, kx: 3.0, ky: -2.6, reach: 38, pose: 'kick' },
+];
+export const BANANI_DASH = { speed: 4.6, frames: 22, dmg: 4, cooldown: 150, chargedPasses: 4, chargedFrames: 18, chargedDmg: 3 };
+
+export const BANANI = {
+  id: 'banani', sprite: 'banani', name: 'BANANI', role: 'GOLPES FÍSICOS',
+  chargeColor: '#ffe28a', specialIcon: 'bananaDash', specialCd: BANANI_DASH.cooldown,
+  createState: () => ({ step: 0, t: 0, queued: false, hit: new Set(), cool: 0, dash: null }),
+
+  startDash(p, passes, frames, dmg) {
+    const dir = p.wallDir ? -p.wallDir : p.facing;
+    p.atk.step = 0; p.atk.queued = false;
+    p.atk.dash = { dir, t: 0, frames, passes, dmg, hit: new Set() };
+    p.facing = dir;
+    sfx('dash');
+  },
+  special(p) { this.startDash(p, 1, BANANI_DASH.frames, BANANI_DASH.dmg + p.dmgBonus); return BANANI_DASH.cooldown; },
+  chargedAttack(p) { this.startDash(p, BANANI_DASH.chargedPasses, BANANI_DASH.chargedFrames, BANANI_DASH.chargedDmg + p.dmgBonus); },
+  isInvulnerable: p => !!p.atk.dash,
+
+  // durante a investida o Banani anda em linha reta, sem gravidade
+  movementOverride(p, world) {
+    const d = p.atk.dash;
+    if (!d) return false;
+    d.t++;
+    p.vx = d.dir * BANANI_DASH.speed; p.vy = 0;
+    moveBody(p, world.map);
+    if (d.t % 2 === 0) world.puff(p.cx - d.dir * 6, p.y + p.h - 3);
+    const box = { x: p.x - 4, y: p.y - 2, w: p.w + 8, h: p.h + 4 };
+    for (const e of world.enemies) {
+      if (!e.alive || d.hit.has(e) || !overlap(box, e)) continue;
+      d.hit.add(e);
+      e.hurt(world, d.dmg, d.dir * 2.6, -2.4);
+      world.burst(e.x + e.w / 2, e.y + e.h / 2, '#ffe28a', 8);
+      world.hitstop = 3;
+    }
+    if (d.t >= d.frames || p.hitL || p.hitR) {
+      d.passes--;
+      if (d.passes > 0) { d.dir = -d.dir; d.t = 0; d.hit.clear(); p.facing = d.dir; sfx('dash'); }
+      else { p.atk.dash = null; p.vx = d.dir * 1.2; }
+    }
+    return true;
+  },
+
+  updateAttack(p, input, world) {
+    const a = p.atk;
+    if (a.cool > 0) a.cool--;
+    if (input.pressed.attack) {
+      if (a.step === 0 && a.cool === 0) this.startCombo(p, 1);
+      else if (a.step === 1 && a.t >= 4) a.queued = true;
+    }
+    if (!a.step) return;
+    const s = BCOMBO[a.step];
+    a.t++;
+    if (a.t >= s.on[0] && a.t <= s.on[1]) {
+      const f = p.facing, box = { x: f > 0 ? p.x + p.w : p.x - s.reach, y: p.y - 2, w: s.reach, h: p.h + 2 };
+      for (const e of world.enemies) {
+        if (!e.alive || a.hit.has(e) || !overlap(box, e)) continue;
+        a.hit.add(e);
+        e.hurt(world, s.dmg + p.dmgBonus, f * s.kx, s.ky);
+        world.hitstop = 3;
+        world.burst(e.x + e.w / 2, e.y + e.h / 2, '#ffe28a', 6);
+      }
+    }
+    if (a.t >= s.dur) {
+      if (a.queued) this.startCombo(p, 2);
+      else { a.cool = a.step === 2 ? 8 : 3; a.step = 0; }
+    }
+  },
+  startCombo(p, step) { const a = p.atk; a.step = step; a.t = 0; a.queued = false; a.hit.clear(); if (p.wallDir) p.facing = -p.wallDir; sfx('slash'); },
+  cancelAttack(p) { p.atk.step = 0; p.atk.queued = false; },
+  attackPose: p => (p.atk.dash ? 'dash' : p.atk.step ? BCOMBO[p.atk.step].pose : null),
+  moveMultiplier: p => (p.atk.step && p.onGround ? 0.5 : 1),
+  lockFacing: p => p.atk.step > 0 || !!p.atk.dash,
+  drawAttack(ctx, p, cam) {
+    const a = p.atk;
+    if (!a.step) return;
+    const s = BCOMBO[a.step];
+    if (a.t < s.on[0] || a.t > s.on[1] + 2) return;
+    const x = p.cx + p.facing * (p.w / 2 + s.reach - 6);
+    drawSprite(ctx, S.punchFx[a.t > s.on[0] + 2 ? 1 : 0], x - cam.x, p.cy + 8 - cam.y);
+  },
+};
+
+CHARACTERS.banani = BANANI;

@@ -15,6 +15,8 @@ const fresh = () => ({
   foods: { ...STARTER_PANTRY.foods },
   lastChar: 'mage',
   souvenirs: [],
+  // banner (gacha): giros ganhos derrotando chefes; pity conta giros desde o último destaque
+  gacha: { spins: 0, pity: 0, pulls: 0, chars: [], got: {} },
 });
 
 function storage() {
@@ -30,7 +32,7 @@ export const save = {
       const raw = s && JSON.parse(s.getItem(KEY) || 'null');
       if (raw) {
         const f = fresh();
-        this.data = { ...f, ...raw, stats: { ...f.stats, ...raw.stats }, house: { ...f.house, ...raw.house } };
+        this.data = { ...f, ...raw, stats: { ...f.stats, ...raw.stats }, house: { ...f.house, ...raw.house }, gacha: { ...f.gacha, ...raw.gacha } };
       }
     } catch { this.data = fresh(); }
     return this;
@@ -54,6 +56,9 @@ export const save = {
     this.write();
     return true;
   },
+  hasChar(id) { return id === 'mage' || id === 'brawler' || this.data.gacha.chars.includes(id); },
+  ownedChars() { return ['mage', 'brawler', 'banani'].filter(id => this.hasChar(id)); },
+  addSpins(n) { this.data.gacha.spins += n; this.write(); },
   recordKill(type) { this.data.defeated[type] = (this.data.defeated[type] || 0) + 1; this.write(); },
   firstKill(type) { return !this.data.defeated[type]; },
   // souvenir novo vai para a coleção E para o estoque de decoração

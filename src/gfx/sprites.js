@@ -9,6 +9,14 @@ export const OUTLINE = '#2a2140';
 // ---------------- GATINHOS ----------------
 export const PALETTES = {
   mage: { base: '#f7f3ff', shade: '#d6cdee', belly: '#ffffff', pink: '#ffb3c7', accent: '#9d8cff', accent2: '#ffe28a', eye: '#3b4a9e', eyeStyle: 'round' },
+  banani: { base: '#ffd84a', shade: '#e8b830', belly: '#fff0a8', pink: '#ffb3a0', accent: '#ffffff', accent2: '#2e8a4e', eye: '#3b2a1a', eyeStyle: 'round',
+    // óculos verdes + gravata
+    acc: (P, R, hd) => {
+      const G = '#3fbf6a';
+      R(9, 4 + hd, 4, 1, G); R(12, 4 + hd, 4, 1, G); P(9, 5 + hd, G); P(9, 6 + hd, G); P(15, 5 + hd, G); P(15, 6 + hd, G);
+      R(9, 7 + hd, 3, 1, G); R(13, 7 + hd, 3, 1, G); P(12, 5 + hd, G);
+      R(11, 10, 2, 1, '#2e8a4e'); R(11, 11, 2, 2, G); R(11, 13, 2, 1, '#2e8a4e');
+    } },
   brawler: { base: '#4a4260', shade: '#332c46', belly: '#5e5578', pink: '#ff9fb8', accent: '#ff7a8a', accent2: '#ffd75e', eye: '#ffd75e', eyeStyle: 'slit' },
 };
 
@@ -25,6 +33,7 @@ export const POSES = {
   wall: { head: 0, tail: 'down', eyes: 'squint', legs: [[12, 13, 2, 2, 's'], [1, 11, 2, 3, 'b'], [10, 14, 2, 2, 'b']] },
   shoot: { head: 0, tail: 'up', legs: STAND, paw: true, mouth: true },
   hurt: { head: 0, tail: 'down', eyes: 'x', legs: [[6, 14, 2, 2, 's'], [12, 14, 2, 2, 's'], [4, 14, 2, 3, 'b'], [10, 14, 2, 3, 'b']] },
+  kick: { head: 0, tail: 'back', legs: [[6, 14, 2, 2, 's'], [4, 14, 2, 2, 'b'], [12, 12, 5, 2, 'b']], mouth: true },
   sit: { head: 0, tail: 'down', legs: [[3, 13, 5, 3, 'b'], [12, 14, 2, 2, 's'], [10, 14, 2, 2, 'b']] },
   sleep: { head: 4, tail: 'down', eyes: 'squint', legs: [[4, 14, 8, 1, 'b']] },
   happy: { head: 0, tail: 'up2', eyes: 'squint', legs: STAND, mouth: true },
@@ -91,7 +100,7 @@ function cat(pal, pose, acc = null) {
 function buildCats() {
   for (const [id, pal] of Object.entries(PALETTES)) {
     S[id] = {};
-    for (const [name, pose] of Object.entries(POSES)) S[id][name] = cat(pal, pose);
+    for (const [name, pose] of Object.entries(POSES)) S[id][name] = cat(pal, pose, pal.acc);
   }
 }
 
@@ -176,6 +185,7 @@ function arc(size, r0, r1, a0, a1, cOut, cIn) {
 }
 
 function buildFx() {
+  S.punchFx = [0, 1].map(f => makeSprite(16, 16, a => { const r = f ? 6 : 4; for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2; a.px(Math.round(8 + Math.cos(an) * r), Math.round(8 + Math.sin(an) * r), '#ffe28a'); } a.rect(6, 6, 4, 4, '#ffffff'); }, null));
   S.redShot = makeSprite(8, 8, a => { a.ellipse(4, 4, 3, 3, '#ff6680'); a.rect(3, 3, 2, 2, '#ffd0d8'); }, '#8a2040');
   S.enemyShot = makeSprite(8, 8, a => { a.ellipse(4, 4, 3, 3, '#b07ad9'); a.px(3, 3, '#f0d8ff'); }, OUTLINE);
   S.wave = makeSprite(10, 10, a => { a.ellipse(5, 9, 4, 7, '#b07ad9'); a.ellipse(5, 9, 2, 4, '#f0d8ff'); a.rect(0, 9, 10, 1, null); }, OUTLINE);
@@ -265,6 +275,7 @@ function buildStage2() {
     magnet: icon(a => { a.rect(2, 2, 3, 7, '#ff7a8a'); a.rect(7, 2, 3, 7, '#ff7a8a'); a.rect(2, 7, 8, 3, '#ff7a8a'); a.rect(2, 2, 3, 2, '#ffffff'); a.rect(7, 2, 3, 2, '#ffffff'); a.rect(5, 2, 2, 5, null); }),
     shield: icon(a => { a.rect(2, 2, 8, 5, '#9fd0ff'); a.rect(3, 7, 6, 2, '#9fd0ff'); a.rect(4, 9, 4, 1, '#9fd0ff'); a.rect(5, 3, 2, 5, '#ffffff'); }),
     quickCharge: icon(a => { a.ellipse(6, 6, 4, 4, '#d9a8ff'); a.rect(6, 3, 1, 4, '#ffffff'); a.rect(6, 6, 3, 1, '#ffffff'); }),
+    bananaDash: icon(a => { a.rect(3, 3, 6, 6, '#ffd84a'); a.rect(1, 4, 2, 1, '#fff0a8'); a.rect(0, 6, 3, 1, '#fff0a8'); a.rect(9, 5, 2, 2, '#3fbf6a'); }),
     blue: icon(a => { a.ellipse(6, 6, 4, 4, '#7fb8ff'); a.ellipse(6, 6, 2, 2, '#d8ecff'); }),
     spirit: icon(a => { a.ellipse(6, 5, 4, 4, '#f4eeff'); a.rect(2, 5, 9, 4, '#f4eeff'); a.px(4, 5, OUTLINE); a.px(7, 5, OUTLINE); }),
     locked: icon(a => { a.rect(3, 5, 6, 5, '#8f84a8'); a.rect(4, 2, 1, 3, '#8f84a8'); a.rect(7, 2, 1, 3, '#8f84a8'); a.rect(5, 1, 2, 1, '#8f84a8'); a.px(6, 7, OUTLINE); }),

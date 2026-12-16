@@ -232,9 +232,10 @@ export class MissionScene {
 
   drawRewards(ctx, y) {
     const r = this.world.run;
-    if (!r.coins && !r.spells.length && !r.souvenirs.length) return;
+    if (!r.coins && !r.spells.length && !r.souvenirs.length && !r.spins) return;
     const parts = [];
     if (r.coins) parts.push(`+${r.coins} MOEDAS`);
+    if (r.spins) parts.push(`+${r.spins} GIROS`);
     for (const id of r.spells) parts.push(`NOVO: ${SPELL_BY_ID[id].name}`);
     if (r.souvenirs.length) parts.push(`${r.souvenirs.length} SOUVENIR${r.souvenirs.length > 1 ? 'S' : ''}`);
     drawText(ctx, parts.join('   '), VIEW_W / 2, y, { align: 'center', color: '#ffe28a' });

@@ -36,6 +36,7 @@ export class Player {
 
   hurt(world, dmg, fromX) {
     if (this.invuln > 0 || this.dead) return false;
+    if (this.char.isInvulnerable?.(this)) return false;
     if (this.shieldReady) {           // escudinho segura o golpe
       this.shieldCd = 900; this.invuln = 40;
       world.ring?.(this.cx, this.cy, '#9fd0ff', 24);
@@ -69,6 +70,13 @@ export class Player {
 
     const controlLocked = this.hurtT > 0;
     if (this.hurtT > 0) this.hurtT--;
+
+    // habilidades que tomam conta do movimento (investida do Banani)
+    if (this.char.movementOverride?.(this, world)) {
+      if (this.specialCd > 0) this.specialCd--;
+      this.pose = this.pickPose();
+      return;
+    }
 
     // --- horizontal
     let dir = 0;

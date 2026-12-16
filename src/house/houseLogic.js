@@ -2,6 +2,7 @@
 // Tudo lê e escreve em save.data.
 import { save } from '../core/save.js';
 import '../data/souvenirs.js';   // registra os souvenirs como itens decoráveis
+import '../data/banner.js';      // registra pelúcias e coleção do Banani
 import { FURNITURE, WALLPAPERS, INGREDIENTS, FOODS, RECIPES, SNACKS, SUPPLIES, HOUSE_TIMERS, HOUSE_CELLS } from '../data/catalog.js';
 
 const H = () => save.data.house;

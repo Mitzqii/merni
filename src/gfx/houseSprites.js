@@ -76,6 +76,48 @@ function furniture() {
     a.rect(4, 18, 26, 3, '#ffe0a8'); a.rect(7, 13, 1, 5, '#7fcf9a'); a.rect(25, 11, 1, 7, '#7fcf9a');
     a.rect(f ? 10 : 14, 10, 4, 2, '#ff9f5e'); a.rect(f ? 20 : 17, 14, 3, 2, '#ffe28a'); a.px(f ? 24 : 26, 8, '#ffffff');
   }));
+  // ---- pelúcias e coleção do Banani (prêmios do banner)
+  const face = (a, x, y) => { a.px(x, y, OUTLINE); a.px(x + 4, y, OUTLINE); a.px(x + 2, y + 1, '#ff9fb8'); };
+  F.plushFish = makeSprite(18, 18, a => { a.ellipse(8, 11, 6, 4.5, '#9fd0ff'); a.rect(13, 8, 3, 7, '#7fb8ff'); face(a, 5, 10); });
+  F.plushStar = makeSprite(18, 18, a => { a.rect(8, 3, 2, 3, '#ffe28a'); a.rect(3, 6, 12, 3, '#ffe28a'); a.rect(5, 9, 8, 3, '#ffe28a'); a.rect(4, 12, 3, 3, '#ffe28a'); a.rect(11, 12, 3, 3, '#ffe28a'); face(a, 6, 8); });
+  F.plushCloud = makeSprite(20, 16, a => { a.ellipse(6, 10, 4.5, 3.5, '#ffffff'); a.ellipse(13, 10, 5, 3.8, '#ffffff'); a.ellipse(9.5, 7, 4.5, 3.8, '#ffffff'); face(a, 7, 9); });
+  F.plushMushroom = makeSprite(18, 18, a => { a.ellipse(9, 7, 7, 4.5, '#ff7a8a'); a.rect(5, 10, 8, 6, '#fff6e6'); a.px(6, 5, '#ffffff'); a.px(11, 4, '#ffffff'); face(a, 7, 12); });
+  F.plushMoon = makeSprite(18, 18, a => { a.ellipse(9, 9, 7, 7, '#fff6d6'); a.ellipse(12, 7, 5, 5.5, null); face(a, 4, 9); });
+  F.plushStrawberry = makeSprite(18, 18, a => { a.ellipse(9, 11, 6, 5.5, '#ff7a8a'); a.rect(6, 4, 6, 2, '#7fcf9a'); a.px(6, 9, '#ffe28a'); a.px(12, 13, '#ffe28a'); face(a, 7, 10); });
+  const Y = '#ffd84a', YD = '#e8b830', GR = '#3fbf6a', BR = '#8a5a2a';
+  F.plushBanani = makeSprite(18, 18, a => {
+    a.ellipse(9, 12, 6, 4.5, Y); a.ellipse(9, 7, 5, 4.5, Y); a.rect(5, 2, 2, 2, Y); a.rect(11, 2, 2, 2, Y);
+    a.rect(5, 6, 3, 1, GR); a.rect(10, 6, 3, 1, GR); a.px(5, 7, GR); a.px(12, 7, GR); a.px(6, 7, OUTLINE); a.px(11, 7, OUTLINE); a.rect(8, 11, 2, 4, GR);
+  });
+  F.bananaBed = makeSprite(52, 24, a => {
+    for (let x = 2; x < 50; x++) { const dy = Math.round(Math.sin((x - 2) / 47 * Math.PI) * 4); a.rect(x, 12 + dy - 4, 1, 9 - Math.abs(dy - 2), x < 5 || x > 46 ? BR : Y); }
+    a.rect(6, 10, 40, 3, '#fff6fb'); a.rect(8, 7, 10, 4, GR); a.rect(22, 9, 22, 4, '#fff0a8');
+    a.rect(6, 19, 3, 3, YD); a.rect(43, 19, 3, 3, YD);
+  });
+  F.bananaRug = makeSprite(50, 6, a => { a.rect(4, 1, 42, 4, Y); a.rect(1, 2, 3, 2, BR); a.rect(46, 2, 3, 2, BR); a.rect(8, 2, 34, 1, '#fff0a8'); });
+  const bLamp = on => makeSprite(18, 34, a => {
+    a.rect(8, 12, 2, 19, GR); a.rect(4, 30, 10, 3, GR);
+    for (let i = 0; i < 9; i++) a.rect(3 + i, 3 + Math.round(Math.abs(i - 4) * 0.6), 1, 6, on ? Y : '#c9b070');
+    a.rect(2, 4, 1, 2, BR); a.rect(12, 4, 1, 2, BR);
+  });
+  F.bananaLamp = [bLamp(true), bLamp(false)];
+  F.bananaWardrobe = makeSprite(34, 44, a => {
+    a.rect(1, 2, 32, 40, Y); a.rect(3, 4, 13, 36, YD); a.rect(18, 4, 13, 36, YD); a.rect(16, 4, 2, 36, Y);
+    a.rect(13, 20, 2, 4, GR); a.rect(19, 20, 2, 4, GR);
+    a.rect(7, 8, 4, 2, '#2e8a4e'); a.rect(8, 10, 2, 6, GR); a.rect(23, 8, 4, 2, '#ff7a8a'); a.rect(24, 10, 2, 6, '#ff9fb8');
+    a.rect(3, 42, 3, 2, BR); a.rect(28, 42, 3, 2, BR);
+  });
+  F.bananaPoster = makeSprite(18, 22, a => {
+    a.rect(1, 1, 16, 20, '#3fbf6a'); a.rect(3, 3, 12, 16, '#fff6d6');
+    a.ellipse(9, 11, 4.5, 4, Y); a.rect(5, 5, 2, 3, Y); a.rect(11, 5, 2, 3, Y);
+    a.rect(5, 10, 3, 1, GR); a.rect(10, 10, 3, 1, GR); a.px(6, 11, OUTLINE); a.px(11, 11, OUTLINE); a.rect(8, 14, 2, 3, GR);
+  });
+  F.bananaPuff = makeSprite(34, 16, a => { a.ellipse(17, 10, 15, 6, Y); a.rect(0, 14, 34, 2, null); a.rect(9, 6, 16, 1, '#fff0a8'); a.rect(4, 9, 2, 2, BR); a.rect(28, 10, 2, 1, BR); });
+  F.bananaDesk = makeSprite(34, 26, a => {
+    a.rect(1, 10, 32, 3, WOOD_L); a.rect(3, 13, 2, 12, WOOD_D); a.rect(27, 13, 4, 12, WOOD_D);
+    a.rect(4, 6, 8, 4, '#ffffff'); a.rect(5, 7, 6, 1, '#d6cdee'); a.rect(22, 2, 2, 8, GR); a.rect(19, 1, 7, 3, GR);
+    a.rect(14, 7, 6, 2, Y); a.px(13, 8, BR);
+  });
   F.ball = makeSprite(12, 12, a => { a.ellipse(6, 6.5, 4.5, 4.5, '#ff9fb8'); a.rect(2, 6, 9, 1, '#ffe28a'); a.px(4, 4, '#ffffff'); });
   F.rugPink = makeSprite(66, 6, a => { a.rect(1, 1, 64, 4, '#ffb3c7'); for (let x = 3; x < 64; x += 6) a.rect(x, 2, 3, 1, '#ff9fb8'); });
   F.rugMint = makeSprite(50, 6, a => { a.rect(1, 1, 48, 4, '#a8e6b0'); for (let x = 3; x < 48; x += 5) a.rect(x, 2, 2, 2, '#ffffff'); });

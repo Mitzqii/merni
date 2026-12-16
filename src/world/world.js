@@ -9,6 +9,7 @@ import { KingGoo } from '../entities/boss.js';
 import { Boss } from '../entities/bossKit.js';
 import { BOSS_BY_ID } from '../data/bosses.js';
 import { SOUVENIR_BY_TYPE } from '../data/souvenirs.js';
+import { BANNER } from '../data/banner.js';
 import { Pickup, Chest, Cushion } from '../entities/pickups.js';
 import { baseMods, randomLockedSpell, SPELL_BY_ID } from '../entities/equipment.js';
 import { save } from '../core/save.js';
@@ -31,7 +32,7 @@ export class World {
       ...(level.chests || []).map(c => new Chest(c.tx * TILE, c.ty * TILE - 12)),
       ...(level.rests || []).map(r => new Cushion(r.tx * TILE, r.ty * TILE - 8)),
     ];
-    this.run = { coins: 0, spells: [], kills: 0, souvenirs: [] };   // o que foi ganho nesta tentativa
+    this.run = { coins: 0, spells: [], kills: 0, souvenirs: [], spins: 0 };   // o que foi ganho nesta tentativa
     this.toasts = [];
     this.enemies = level.spawns.map(sp => ENEMY_TYPES[sp.type](sp.tx, sp.ty));
     this.bossDef = BOSS_BY_ID[level.bossId || 'kingGoo'];
@@ -99,6 +100,8 @@ export class World {
       }
     }
     if (e.isBoss) {
+      save.addSpins(BANNER.spinsPerBoss); this.run.spins += BANNER.spinsPerBoss;   // giros para o banner
+      this.toast(`+${BANNER.spinsPerBoss} GIROS PARA O BANNER!`);
       for (let i = 0; i < 12; i++) this.drop('coin', x, y, { vy: -2 - Math.random() * 2.5, vx: (Math.random() - 0.5) * 4 });
       const sp = randomLockedSpell(save.data.spells);
       if (sp) this.drop('spell', x, y, { spellId: sp, vx: 0 });

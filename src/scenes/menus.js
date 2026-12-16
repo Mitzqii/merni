@@ -76,6 +76,7 @@ export class MainMenuScene {
     this.t = 0;
     this.menu = new Menu([
       { label: 'RUN', big: true, go: () => SCN.select() },
+      { label: 'BANNER', go: () => SCN.banner(), tag: save.data.gacha.spins ? `${save.data.gacha.spins} GIROS` : '' },
       { label: 'FEITIÇOS', go: () => SCN.spells() },
       { label: 'CASINHA', go: () => SCN.select('house') },
       { label: 'MERCADO', go: () => SCN.market() },
@@ -105,11 +106,13 @@ export class MainMenuScene {
 // ---------------- SELEÇÃO DE PERSONAGEM ----------------
 export class SelectScene {
   constructor(target = 'mission') {
-    this.t = 0; this.ids = ['mage', 'brawler']; this.chosen = -1; this.target = target;
+    this.t = 0; this.ids = ['mage', 'brawler', 'banani']; this.chosen = -1; this.target = target;
     this.sel = Math.max(0, this.ids.indexOf(save.data.lastChar));
+    if (!save.hasChar(this.ids[this.sel])) this.sel = 0;
   }
   enter() { setTouchGameplay(false); this.back = new BackButton(4, 162); playMusic('title'); }
-  slotX(i) { return VIEW_W / 2 + (i === 0 ? -70 : 70); }
+  slotX(i) { return 56 + i * 104; }
+  locked(i) { return !save.hasChar(this.ids[i]); }
   update() {
     this.t++;
     if (this.chosen >= 0) {
@@ -120,36 +123,41 @@ export class SelectScene {
       }
       return;
     }
-    if (this.back.hit(input)) { scenes.go(SCN.mainMenu); return; }
-    if (input.pressed.left || input.pressed.right) this.sel ^= 1;
+    if (this.back.hit(input) || input.pressed.back) { scenes.go(SCN.mainMenu); return; }
+    if (input.pressed.left) { this.sel = (this.sel + 2) % 3; sfx('move'); }
+    if (input.pressed.right) { this.sel = (this.sel + 1) % 3; sfx('move'); }
     let pick = input.pressed.confirm || input.pressed.attack;
     const tap = input.consumeTap();
-    if (tap) {
-      const i = tap.x < VIEW_W / 2 ? 0 : 1;
-      if (i === this.sel) pick = true; else this.sel = i;
+    if (tap && tap.y > 30 && tap.y < 150) {
+      const i = Math.max(0, Math.min(2, Math.floor((tap.x - 4) / 104)));
+      if (i === this.sel) pick = true; else { this.sel = i; sfx('move'); }
     }
-    if (pick) { this.chosen = this.sel; this.chosenT = 0; }
-    if (input.pressed.back) scenes.go(SCN.mainMenu);
+    if (pick) {
+      if (this.locked(this.sel)) { sfx('fail'); this.lockMsg = 60; return; }
+      sfx('confirm'); this.chosen = this.sel; this.chosenT = 0;
+    }
+    if (this.lockMsg > 0) this.lockMsg--;
   }
   draw(ctx) {
     drawBackground(ctx, this.t * 0.3);
-    drawText(ctx, this.target === 'house' ? 'QUEM VAI PASSEAR?' : 'ESCOLHA SEU GATINHO', VIEW_W / 2, 14, { align: 'center', scale: 2, color: '#fff6d6', shadow: '#6a5a96' });
+    drawText(ctx, this.target === 'house' ? 'QUEM VAI PASSEAR?' : 'ESCOLHA SEU GATINHO', VIEW_W / 2, 10, { align: 'center', scale: 2, color: '#fff6d6', shadow: '#6a5a96' });
+    const blurbs = { mage: 'TIRO VERMELHO', brawler: 'COMBO DE 3 GOLPES', banani: 'INVESTIDA VELOZ' };
     this.ids.forEach((id, i) => {
-      const c = CHARACTERS[id], x = this.slotX(i), on = i === this.sel;
-      panel(ctx, x - 52, 36, 104, 108);
-      if (on) { ctx.fillStyle = '#ffb3c7'; ctx.fillRect(x - 52, 36, 104, 2); ctx.fillRect(x - 52, 142, 104, 2); }
-      ctx.fillStyle = '#3a3058'; ctx.fillRect(x - 30, 98, 60, 3);
-      const pose = this.chosen === i ? 'jump' : on ? 'walk' + ((this.t >> 3) & 3) : 'idle0';
-      // sprite 2x para o retrato
-      ctx.save(); ctx.translate(x, 98); ctx.scale(2, 2);
-      drawSprite(ctx, S[c.sprite][pose], 0, this.chosen === i ? -Math.abs(Math.sin(this.chosenT * 0.25)) * 6 : 0, i === 0 ? 1 : -1, false, CAT_AX);
+      const c = CHARACTERS[id], x = this.slotX(i), on = i === this.sel, lock = this.locked(i);
+      panel(ctx, x - 48, 32, 96, 112);
+      if (on) { ctx.fillStyle = lock ? '#8f84a8' : '#ffb3c7'; ctx.fillRect(x - 48, 32, 96, 2); ctx.fillRect(x - 48, 142, 96, 2); }
+      ctx.fillStyle = '#3a3058'; ctx.fillRect(x - 30, 96, 60, 3);
+      const pose = this.chosen === i ? 'jump' : on && !lock ? 'walk' + ((this.t >> 3) & 3) : 'idle0';
+      ctx.save(); ctx.translate(x, 96); ctx.scale(2, 2);
+      if (lock) ctx.globalAlpha = 0.35;
+      drawSprite(ctx, S[c.sprite][pose], 0, this.chosen === i ? -Math.abs(Math.sin(this.chosenT * 0.25)) * 6 : 0, i === 2 ? -1 : 1, lock, CAT_AX);
       ctx.restore();
-      drawText(ctx, c.name, x, 108, { align: 'center', scale: 2, color: on ? '#ffffff' : '#c9bde6' });
-      drawText(ctx, c.role, x, 124, { align: 'center', color: on ? '#ffe28a' : '#a99cc9' });
-      drawText(ctx, id === 'mage' ? 'TIRO VERMELHO' : 'COMBO DE 3 GOLPES', x, 133, { align: 'center', color: '#d6cdee', shadow: null });
+      drawText(ctx, lock ? '???' : c.name, x, 106, { align: 'center', scale: 2, color: on ? '#ffffff' : '#c9bde6' });
+      drawText(ctx, lock ? 'GANHE NO BANNER' : c.role, x, 122, { align: 'center', color: on ? '#ffe28a' : '#a99cc9' });
+      if (!lock) drawText(ctx, blurbs[id], x, 132, { align: 'center', color: '#d6cdee', shadow: null });
     });
-    const hint = input.device === 'touch' ? 'TOQUE 2X PARA ESCOLHER' : input.device === 'gamepad' ? '◀ ▶ ESCOLHER   A CONFIRMAR' : '◀ ▶ ESCOLHER   ENTER CONFIRMAR';
-    drawText(ctx, hint.replace(/[◀▶]/g, m => (m === '◀' ? '<' : '>')), VIEW_W / 2, 154, { align: 'center' });
+    const hint = this.lockMsg > 0 ? 'ESSE GATINHO SAI NO BANNER!' : input.device === 'touch' ? 'TOQUE 2X PARA ESCOLHER' : input.device === 'gamepad' ? '< > ESCOLHER   A CONFIRMAR' : '< > ESCOLHER   ENTER CONFIRMAR';
+    drawText(ctx, hint, VIEW_W / 2, 152, { align: 'center', color: this.lockMsg > 0 ? '#ffe28a' : '#ffffff' });
     this.back.draw(ctx);
   }
 }

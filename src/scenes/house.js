@@ -26,7 +26,7 @@ const LAYER_NAMES = { wall: 'PAREDE', floor: 'CHÃO', rug: 'TAPETES' };
 // sprite de um item conforme o estado (planta com sede, luz acesa...)
 export function furnSprite(it, t = 0) {
   const f = S.furn[it.id];
-  if (it.id === 'lamp') return f[H.lampOn(it.uid) ? 0 : 1];
+  if (it.id === 'lamp' || it.id === 'bananaLamp') return f[H.lampOn(it.uid) ? 0 : 1];
   if (it.id === 'fishbowl' || it.id === 'hamster' || it.id === 'aquarium') return f[(t >> 5) & 1];
   if (it.id === 'tv') return H.lampOn(it.uid) ? f[(t >> 4) & 1] : S.furn.tvOff;
   if (it.id === 'fairyLights') return f[H.lampOn(it.uid) ? ((t >> 5) & 1) : 1];
@@ -357,7 +357,7 @@ export class HouseScene {
     const items = h.items, t = this.t;
     const at = (it) => it.x * CELL + FURNITURE[it.id].w * CELL / 2 - cx;
     // luz das luminárias
-    for (const it of items) if (it.id === 'lamp' && H.lampOn(it.uid)) {
+    for (const it of items) if ((it.id === 'lamp' || it.id === 'bananaLamp') && H.lampOn(it.uid)) {
       ctx.globalAlpha = 0.18; ctx.fillStyle = '#fff3a8';
       ctx.beginPath(); ctx.arc(at(it), FLOOR_Y - 30, 34, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
     }
